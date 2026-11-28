@@ -194,12 +194,13 @@ public class  ShooterSubsystem extends SubsystemBase {
 
         @Override
         public void loop() {
+            periodic();
             runFlywheel();
         }
 
         @Override
-        public void shutdown() {
-            stop();
+        public boolean finished() {
+            return isFlywheelReady();
         }
     }
 
@@ -207,6 +208,7 @@ public class  ShooterSubsystem extends SubsystemBase {
         @Override
         public void loop() {
             periodic();
+            runFlywheel();
             shootFlywheel();//retracts limiter for shooting
         }
 

@@ -14,9 +14,9 @@ import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Math.Measurement.Vecto
 
 @Config
 public class AutoPathingConfig {
-    public static Scalar wallDistance=new Scalar(5.15,feet);//The distance from the centerline when the robot starts against the wall
-    public static Scalar shootDistance=new Scalar(4.6,feet);//The distance from the centerline at which the robot should shoot
-    public static Scalar flowerDistance=new Scalar(4.74,feet);//The distance from the centerline at which the robot should intake from flowers. A larger value means closer to the wall
+    public static Scalar wallDistance=new Scalar(5.25,feet);//The distance from the centerline when the robot starts against the wall
+    public static Scalar shootDistance=new Scalar(4.63,feet);//The distance from the centerline at which the robot should shoot
+    public static Scalar flowerDistance=new Scalar(4.6,feet);//The distance from the centerline at which the robot should intake from flowers. A larger value means closer to the wall
 
 
     //Pathing Positions. All positions are in x,y, as on a graph, and headings are clockwise from vertical
@@ -34,8 +34,8 @@ public class AutoPathingConfig {
     public static Scalar arcRadius=new Scalar(2.5,feet);//The radius of the arc that the robot drives when moving across the field to shoot at the right hive for the first time
 
     //Timings
-    public static Scalar shootTime=new Scalar(2.5,s);//Amount of time needed to consistently shoot all four pollen
-    public static Scalar intakeTime=new Scalar(21.5,s);//Amount of time to consistently intake all four pollen from flower
+    public static Scalar shootTime=new Scalar(4.5,s);//Amount of time needed to consistently shoot all four pollen
+    public static Scalar intakeTime=new Scalar(2,s);//Amount of time to consistently intake all four pollen from flower
     public static Scalar tipDetectionTime=new Scalar(0.5,s);//Amount of time to wait for tip detection
 
     public static Scalar wallIntakeSpeed=new Scalar(1,metersPerSecond);

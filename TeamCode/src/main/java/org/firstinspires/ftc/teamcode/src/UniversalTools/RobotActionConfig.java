@@ -46,7 +46,7 @@ public class RobotActionConfig {
     // Shooter subsystem
     public static double shooterSpoolUpTimeSeconds = 0.75;
     public static double shooterLimiterRetractTimeSeconds = 1.75;
-    public static double shooterReadyMinimumTargetFraction = 0.935;
+    public static double shooterReadyMinimumTargetFraction = 0.93;
     public static double shooterReadyStabilityWindowSeconds = 0.30;
     public static double shooterGearRatio            = 1; //30 to 40
     public static double shooterTicksPerRev          = 28.0;
