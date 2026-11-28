@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class LimelightSubSystem extends SubsystemBase {
-
     private RobotHardware robot;
 
     private double tx = 0.0;
@@ -32,6 +31,11 @@ public class LimelightSubSystem extends SubsystemBase {
         robot.limelight.start();
     }
 
+    public void setAlliance(Alliance alliance) {
+        if (alliance == Alliance.RED) robot.limelight.pipelineSwitch(2);
+        if (alliance == Alliance.BLUE) robot.limelight.pipelineSwitch(3);
+    }
+
     public void run() {
         LLResult result = robot.limelight.getLatestResult();
 
@@ -46,10 +50,6 @@ public class LimelightSubSystem extends SubsystemBase {
                 tagDetected.add(tagID);
             }
         }
-    }
-
-    public double getTx() {
-        return tx;
     }
 
     public List<Integer> getTagDetected() {
