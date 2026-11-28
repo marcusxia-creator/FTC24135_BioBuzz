@@ -93,6 +93,11 @@ public class TransferSubsystem extends SubsystemBase {
 
     public class ShootTransferAction implements Action {
         @Override
+        public void init(){
+            setTransferTargetRPM(RobotActionConfig.transferTargetRPM);
+        }
+
+        @Override
         public void loop() {
             runTransfer();
         }
@@ -100,11 +105,6 @@ public class TransferSubsystem extends SubsystemBase {
         @Override
         public void shutdown() {
             stopTransfer();
-        }
-
-        @Override
-        public boolean finished() {
-            return false;
         }
     }
 }

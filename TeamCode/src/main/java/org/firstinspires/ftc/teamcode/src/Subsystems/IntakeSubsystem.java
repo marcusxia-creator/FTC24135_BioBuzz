@@ -151,6 +151,7 @@ public class IntakeSubsystem extends SubsystemBase {
     public class flowerIntakeAction implements Action {
         @Override
         public void init() {
+            periodic();
             runRollersFlower();//start intake and run ramp, once when this action is called.
         }
 
@@ -171,7 +172,26 @@ public class IntakeSubsystem extends SubsystemBase {
     public class wallIntakeAction implements Action {
         @Override
         public void init() {
+            periodic();
             runRollersPollen();
+        }
+
+        @Override
+        public void loop() {}
+
+        @Override
+        public void shutdown() {
+            stop();
+        }
+
+        public boolean finished() {return true;}
+    }
+
+    public class ShootIntakeAction implements Action {
+        @Override
+        public void init() {
+            periodic();
+            runShooterIntake();
         }
 
         @Override

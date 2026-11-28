@@ -151,18 +151,20 @@ public class  ShooterSubsystem extends SubsystemBase {
     public class spoolFlywheelAction implements Action {
         @Override
         public void loop() {
+            periodic();
             runFlywheel();//Constantly run flywheel pid continuously without shooting
         }
 
         @Override
         public boolean finished() {
-            return true;
+            return isFlywheelReady();
         }
     }
 
     public class ShootAction implements Action {
         @Override
         public void loop() {
+            periodic();
             shootFlywheel();//retracts limiter for shooting
         }
 
