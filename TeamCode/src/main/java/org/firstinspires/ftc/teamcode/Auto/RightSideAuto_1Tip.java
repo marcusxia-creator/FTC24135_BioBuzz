@@ -1,12 +1,8 @@
 package org.firstinspires.ftc.teamcode.Auto;
 
-import static org.firstinspires.ftc.teamcode.lib.CommandBase.PrebuiltActions.ActionParallel.TERMINATIONTYPE.ALL;
-import static org.firstinspires.ftc.teamcode.lib.CommandBase.PrebuiltActions.ActionParallel.TERMINATIONTYPE.FIRST;
-import static org.firstinspires.ftc.teamcode.lib.CommandBase.PrebuiltActions.ActionParallel.TERMINATIONTYPE.NONE;
-import static org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Math.Measurement.Units.Unit.deg;
-import static org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Math.Measurement.Units.Unit.feet;
-import static org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Math.Measurement.Units.Unit.metersPerSecond;
-import static org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Math.Measurement.Units.Unit.s;
+import static org.firstinspires.ftc.teamcode.Auto.AutoPathingConfig.*;
+import static org.firstinspires.ftc.teamcode.lib.CommandBase.PrebuiltActions.ActionParallel.TERMINATIONTYPE.*;
+import static org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Math.Measurement.Units.Unit.*;
 import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.flowerRampUpPos;
 import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.limiterDownPos;
 
@@ -33,7 +29,6 @@ import org.firstinspires.ftc.teamcode.src.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.TransferSubsystem;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.RobotHardware;
 
-@Config
 @Autonomous(name="1 Tip Right Side Auto",preselectTeleOp="Basic TeleOp")
 public class RightSideAuto_1Tip extends ScheduledOpMode {
     RobotHardware robot;
@@ -45,34 +40,21 @@ public class RightSideAuto_1Tip extends ScheduledOpMode {
     TransferSubsystem transfer;
     ShooterSubsystem shooter;
 
-    //Pathing Positions. All positions are in x,y, as on a graph, and headings are clockwise from vertical
-    public static Position startPoint=new Position(new Vector(5.15,-1.40,feet),new NormalizedAngle(-90,deg));//Position at which the robot starts. I think this position's actually illegal rn
-    public static Position leftHive=new Position(new Vector(4.6,-1.5,feet),new NormalizedAngle(-90,deg));   //The position that the robot goes to to shoot into the left hive. This is the first hive that the robot visits
-    public static Position rightHive=new Position(new Vector(-4.6,-1,feet),new NormalizedAngle(90,deg));  //The position that the robot goes to to shoot into the right hive.
-    public static Position flower1=new Position(new Vector(2,-4.6,feet),new NormalizedAngle(180,deg));  //The position that the robot goes to intake from the first flower. This is on the alliance side wall
-    public static Position park_midPoint=new Position(new Vector(2.7,-3.6,feet),new NormalizedAngle(-90,deg));
-    public static Position parkPoint=new Position(new Vector(-2,-4.6,feet),new NormalizedAngle(-90,deg));//This is the position at which the robot parks at the end of auto
-
-    public static Scalar arcRadius=new Scalar(2.5,feet);//The radius of the arc that the robot drives when moving across the field to shoot at the right hive for the first time
-
-    //Timings
-    public static Scalar shootTime=new Scalar(2.5,s);//Amount of time needed to consistently shoot all four pollen
-    public static Scalar intakeTime=new Scalar(2,s);//Amount of time to consistently intake all four pollen from flower
-    public static Scalar spoolTIme=new Scalar(2,s);
-
     @Override
     public void init() {
         robot=new RobotHardware(hardwareMap);
         robot.init();
 
         waddler=new IceWaddler(robot.driveTrain, robot.localizer);
-        waddler.init(startPoint,false);
+        waddler.init(rightStartPoint,false);
 
         intake=new IntakeSubsystem(robot);
         transfer=new TransferSubsystem(robot);
         shooter=new ShooterSubsystem(robot);
 
         //All just inits, like in teleop
+
+        Position park_midPoint=new Position(new Vector(2.7,-3.6,feet),new NormalizedAngle(-90,deg));
 
         //sofstart ramp servos
         robot.leftFlowerRampServo.setPosition(flowerRampUpPos);
@@ -82,24 +64,24 @@ public class RightSideAuto_1Tip extends ScheduledOpMode {
         //The path is an action series, which starts at action 1 and moves to the next as soon as the current action is complete
 
         path=new ActionSeries(
-                waddler.new InitPath(new PathingPoint(startPoint)),//This sets the first point in the path
+                waddler.new InitPath(new PathingPoint(rightStartPoint)),//This sets the first point in the path
 
                 //move and shoot in left hive
                 //This actionParallel moves toward the left hive shooting position while simultaneously spooling up the flywheel. The `FIRST` termination type means that this ActionParellel ends and moves to the next action when the robot reaches the end point and the `motionaction` ends
                 new ActionParallel(FIRST,
-                        waddler.new MotionAction(new Line(new PathingPoint(leftHive), new maxSpeedMP(), new linearHP(), new String[]{})),//Drives in a straight line towards the shooting position. This is the terminating action
+                        waddler.new MotionAction(new Line(new PathingPoint(rightHive), new maxSpeedMP(), new linearHP(), new String[]{})),//Drives in a straight line towards the shooting position. This is the terminating action
                         shooter.new spoolFlywheelAction()),//This action spools up the flywheel without shooting
-                //Holds robot still for spooltime to spool flywheel
+                //Holds robot still until flywheel ready
                 new ActionParallel(FIRST,
-                        new Delay(spoolTIme),
-                        waddler.new MotionAction(new holdPos(new String[]{})),
-                        shooter.new spoolFlywheelAction()
+                        shooter.new spoolFlywheelAction(),
+                        waddler.new MotionAction(new holdPos(new String[]{}))
                 ),
                 //This actionParallel simultaneously runs the shooter while holding the robot still for the defined shootTime. The FIRST termination type means that this action ends when the shooting delay ends
                 new ActionParallel(FIRST,
                         new Delay(shootTime),
                         shooter.new ShootAction(),
                         transfer.new ShootTransferAction(),
+                        intake.new ShootIntakeAction(),
                         waddler.new MotionAction(new holdPos(new String[]{}))),//Holds the robot still
 
                 //Move and intake from the first flower
@@ -111,6 +93,7 @@ public class RightSideAuto_1Tip extends ScheduledOpMode {
                 new ActionParallel(FIRST,
                         new Delay(intakeTime),
                         intake.new flowerIntakeAction(),
+                        transfer.new IntakeTransferAction(),
                         waddler.new MotionAction(new holdPos(new String[]{}))),//Holds robot still
 
                 //Drive toward right hive and shoot
@@ -119,7 +102,7 @@ public class RightSideAuto_1Tip extends ScheduledOpMode {
                 //Note that this is a continuous movement, such that this motion flows into the next arc without stopping, and instead moves at a constant 1m/s when crossing through the endpoint
                 //                                                                                                                                               this speed is defined here ⌄ ⌄ ⌄ ⌄ ⌄ ⌄ ⌄ ⌄ ⌄ ⌄ ⌄ ⌄ ⌄ ⌄ ⌄ ⌄ ⌄ ⌄
                 new ActionParallel(FIRST,
-                        waddler.new MotionAction(new Line(new PathingPoint(leftHive), new maxSpeedMP(), new linearHP(), new String[]{})),
+                        waddler.new MotionAction(new Line(new PathingPoint(rightHive), new maxSpeedMP(), new linearHP(), new String[]{})),
                         intake.new flowerIntakeAction(),//Continue running the intake. The intake will stop and the ramp will retract at the end of the actionParallel
                         shooter.new spoolFlywheelAction()),
                 //This action spools the flywheel while moving in an arc to the shooting position
@@ -128,6 +111,7 @@ public class RightSideAuto_1Tip extends ScheduledOpMode {
                         new Delay(shootTime),
                         shooter.new ShootAction(),
                         transfer.new ShootTransferAction(),
+                        intake.new ShootIntakeAction(),
                         waddler.new MotionAction(new holdPos(new String[]{}))),
                 //Move to park
                 waddler.new MotionAction(new Line(new PathingPoint(park_midPoint,new Scalar(1,metersPerSecond)), new maxSpeedMP(), new linearHP(), new String[]{})),

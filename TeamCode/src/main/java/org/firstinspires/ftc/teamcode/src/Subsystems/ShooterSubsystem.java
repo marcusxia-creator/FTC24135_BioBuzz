@@ -206,6 +206,7 @@ public class  ShooterSubsystem extends SubsystemBase {
     public class ShootAction implements Action {
         @Override
         public void loop() {
+            periodic();
             shootFlywheel();//retracts limiter for shooting
         }
 

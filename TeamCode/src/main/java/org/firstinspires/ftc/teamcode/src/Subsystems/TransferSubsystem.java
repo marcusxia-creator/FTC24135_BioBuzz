@@ -129,21 +129,37 @@ public class TransferSubsystem extends SubsystemBase {
     }
 
     public class ShootTransferAction implements Action {
-        private boolean transferValid = true;
+
+        @Override
+        public void init(){
+            setTransferTargetRPM(RobotActionConfig.transferTargetRPM);
+        }
 
         @Override
         public void loop() {
-            transferValid = runTransfer();
+            runTransfer();
         }
 
         @Override
         public void shutdown() {
             stopTransfer();
         }
+    }
+
+    public class IntakeTransferAction implements Action{
+        @Override
+        public void init() {
+            intakeTransfer();
+        }
 
         @Override
-        public boolean finished() {
-            return !transferValid;
+        public void loop() {
+            runTransfer();
+        }
+
+        @Override
+        public void shutdown() {
+            stopTransfer();
         }
     }
 }
