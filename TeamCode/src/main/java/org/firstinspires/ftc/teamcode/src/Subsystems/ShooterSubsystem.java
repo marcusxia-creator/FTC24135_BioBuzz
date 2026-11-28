@@ -12,21 +12,26 @@ import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfi
 public class  ShooterSubsystem extends SubsystemBase {
     private boolean shooterOn = false;
     private RobotHardware robot;
-
     private double rightMotor_ticksPerSecond;
     private double rightMotor_rpmMeasured = Double.NaN;
     private double sampledVoltage = Double.NaN;
-
-    private final PIDFController rightShooterPIDF = new PIDFController(rightShooterKp, rightShooterKi, rightShooterKd, rightShooterKf);
+    private double shooterTargetRPM = Double.NaN;
+    private boolean flywheelControlValid = true;
+    private final VoltageSubsystem voltageSubsystem;
+    private final PIDFController rightShooterPIDF = new PIDFController(rightShooterKp, rightShooterKi, rightShooterKd, 0);
 
     public ShooterSubsystem(RobotHardware robot) {
         this.robot = robot;
+        this.voltageSubsystem = robot.voltageSubsystem;
     }
 
     @Override
     public void periodic() {
         sampleShooterSpeed();
         sampledVoltage = robot.voltageSensor.getVoltage();
+        if (shooterOn) {
+            updateFlywheelPower();
+        }
     }
 
     private void sampleShooterSpeed() {
@@ -34,35 +39,70 @@ public class  ShooterSubsystem extends SubsystemBase {
         rightMotor_rpmMeasured = Math.abs(ticksPerSecondToRPM(rightMotor_ticksPerSecond));
     }
 
-    public static double rpmToTicksPerSecond(double flywheelRPM) {
-        double motorRPM = flywheelRPM / shooterGearRatio;
+    public static double rpmToTicksPerSecond(double motorRPM) {
         return (motorRPM * shooterTicksPerRev) / 60.0;
     }
 
     /**
-     * Converts measured Encoder Ticks Per Second back to Flywheel RPM for telemetry.
-     * Flywheel RPM equals encoder ticks per second times sixty divided by ticks per revolution, then multiplied by gear ratio.
+     * Converts measured encoder ticks per second to motor RPM for telemetry.
+     * Motor RPM equals encoder ticks per second times sixty divided by ticks per revolution.
      */
     public static double ticksPerSecondToRPM(double ticksPerSecond) {
-        double motorRPM = (ticksPerSecond * 60.0) / shooterTicksPerRev;
-        return motorRPM * shooterGearRatio;
+        return (ticksPerSecond * 60.0) / shooterTicksPerRev;
     }
 
     public void runFlywheel() {
+        runFlywheel(shooterTargetVelocityRPM);
+    }
+
+    public boolean runFlywheel(double targetRPM) {
+        if (!Double.isFinite(targetRPM)) {
+            rightShooterPIDF.reset();
+            robot.rightShooterMotor.setPower(0.0);
+            shooterOn = false;
+            flywheelControlValid = false;
+            return false;
+        }
+
+        shooterTargetRPM = targetRPM;
         shooterOn = true;
+        return flywheelControlValid;
+    }
 
-        double maxRPMDynamic = maxVelocityRPM * sampledVoltage / REF_VOLTAGE;
+    private void updateFlywheelPower() {
+        if (!Double.isFinite(shooterTargetRPM)) {
+            stopFlywheelForInvalidControl();
+            return;
+        }
 
-        double rightTargetNorm = shooterTargetVelocityRPM / maxRPMDynamic;
-        double rightCurrentNorm = (double) rightMotor_rpmMeasured / maxRPMDynamic;
+        double maxRPM = maxVelocityRPM;
+
+        double rightTargetNorm = shooterTargetRPM / maxRPM;
+        double rightCurrentNorm = rightMotor_rpmMeasured / maxRPM;
 
         rightTargetNorm = clamp01(rightTargetNorm);
         rightCurrentNorm = clamp01(rightCurrentNorm);
 
         ///updatePids();
 
+        rightShooterPIDF.setPIDF(rightShooterKp, rightShooterKi, rightShooterKd, 0);
         double rightOutput = rightShooterPIDF.calculate(rightCurrentNorm, rightTargetNorm);
-        robot.rightShooterMotor.setPower(Range.clip(rightOutput, 0.0, 1.0));
+        double feedforward = rightShooterKf * rightTargetNorm;
+
+        double power = (rightOutput + feedforward) * voltageSubsystem.getCompensationFactor();
+        if (!Double.isFinite(power)) {
+            stopFlywheelForInvalidControl();
+            return;
+        }
+        robot.rightShooterMotor.setPower(Range.clip(power, 0.0, 1.0));
+        flywheelControlValid = true;
+    }
+
+    private void stopFlywheelForInvalidControl() {
+        rightShooterPIDF.reset();
+        robot.rightShooterMotor.setPower(0.0);
+        shooterOn = false;
+        flywheelControlValid = false;
     }
 
     public void shootFlywheel() {
@@ -143,21 +183,23 @@ public class  ShooterSubsystem extends SubsystemBase {
     }
     public void stop() {
         shooterOn = false;
+        shooterTargetRPM = Double.NaN;
+        flywheelControlValid = true;
         rightShooterPIDF.reset();
         robot.rightShooterMotor.setPower(0);
         closePollenGate();
     }
 
     public class spoolFlywheelAction implements Action {
+
         @Override
         public void loop() {
-            periodic();
-            runFlywheel();//Constantly run flywheel pid continuously without shooting
+            runFlywheel();
         }
 
         @Override
-        public boolean finished() {
-            return isFlywheelReady();
+        public void shutdown() {
+            stop();
         }
     }
 

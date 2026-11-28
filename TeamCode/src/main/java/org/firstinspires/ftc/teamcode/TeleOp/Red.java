@@ -15,6 +15,7 @@ import org.firstinspires.ftc.teamcode.src.Subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.RobotDriveSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.TransferSubsystem;
+import org.firstinspires.ftc.teamcode.src.Subsystems.VoltageSubsystem;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.RobotHardware;
 
 @Config
@@ -33,13 +34,14 @@ public class Red extends CommandOpMode {
 
     private final ElapsedTime driveTimer = new ElapsedTime();
 
+    private final boolean isRedAlliance = true;
 
     @Override
     public void initialize() {
         robot = new RobotHardware(hardwareMap);
         robot.init();
 
-        robotDrive = new RobotDriveSubsystem(robot);
+        robotDrive = new RobotDriveSubsystem(robot, isRedAlliance);
         intake = new IntakeSubsystem(robot);
         transfer = new TransferSubsystem(robot);
         shooter = new ShooterSubsystem(robot);
@@ -60,7 +62,9 @@ public class Red extends CommandOpMode {
                         ? gamepad1Ex.getRightX() : gamepad2Ex.getRightX(),
                 () -> Math.abs(gamepad1Ex.getLeftX()) > 0.05
                         ? gamepad1Ex.getLeftX() : gamepad2Ex.getLeftX(),
-                () -> gamepad1Ex.getButton(GamepadKeys.Button.PS)
+                () -> gamepad1Ex.getButton(GamepadKeys.Button.PS) || gamepad2Ex.getButton(GamepadKeys.Button.PS) || (gamepad1Ex.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) >= 0.6) || (gamepad2Ex.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) >= 0.6),
+                () -> gamepad1Ex.getButton(GamepadKeys.Button.START) || gamepad2Ex.getButton(GamepadKeys.Button.START),
+                () -> gamepad1Ex.getButton(GamepadKeys.Button.BACK) || gamepad2Ex.getButton(GamepadKeys.Button.BACK)
         ));
 
         controls.configureControls(gamepad1Ex, gamepad2Ex, intake, shooter, transfer);
@@ -86,12 +90,12 @@ public class Red extends CommandOpMode {
         actualShooterRPM = Math.abs(ShooterSubsystem.ticksPerSecondToRPM(actualShooterTicksPerSecond));
         telemetry.addData("Loop Frequency Hz", "%.1f", loopFrequencyHz(dt));
         telemetry.addData("Run time timer type shi", getRuntime());
+        telemetry.addData("Pose2D", robotDrive.getCurrentPose2D());
 
         telemetry.addData("Intake Target Power", "%.1f", intake.getIntakeMotorPower());
         telemetry.addData("Intake Active Power", "%.2f", robot.intakeMotor.getPower());
         telemetry.addData("Intake velocity", intake.getSampledIntakeTicksPerSecond());
         telemetry.addData("Intake RPM", "%.1f", intake.getIntakeRPM());
-        telemetry.addData("Intake Full", intake.isIntakeFull());
         telemetry.addLine("--- SHOOTER TELEMETRY ---");
         telemetry.addData("Shooter Target RPM", "%.1f", targetShooterRPM);
         telemetry.addData("Shooter Current RPM", "%.1f", currentShooterRPM);

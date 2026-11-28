@@ -3,8 +3,11 @@ import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfi
 import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.blueAllianceCell2;
 import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.redAllianceCell1;
 import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.redAllianceCell2;
+import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.redAllianceRobotResetPose;
+import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.blueAllianceRobotResetPose;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
@@ -24,6 +27,7 @@ public class RobotDriveSubsystem extends SubsystemBase {
 
     private final double SWITCH_MARGIN = 6.0; //inch
     private final double STICK_DEADBAND = 0.05;
+    public static double MANUAL_TURN_SCALE = 0.6;
     public static double HEADING_DEADBAND = 1.5;
     public static double KP_TURN = 0.02;
     public static double MAX_TURN_POWER = 0.62;
@@ -33,38 +37,83 @@ public class RobotDriveSubsystem extends SubsystemBase {
     private double BLPower = 0;
     private double BRPower = 0;
 
-    public RobotDriveSubsystem (RobotHardware robot) {
+    private Pose2D robotResetPose;
+    private boolean isFieldCentric;
+
+    private ElapsedTime debounceTimer = new ElapsedTime();
+    private double DEBOUNCE_THRESHOLD = 0.25;
+
+    private Pose2D botCurrentPose2D;
+
+    public RobotDriveSubsystem (RobotHardware robot, boolean isRedAlliance) {
         this.robot = robot;
-        this.cells = new Pose2D[] {
-                blueAllianceCell1,
-                blueAllianceCell2,
-                redAllianceCell2,
-                redAllianceCell1
-        };
+
+        if (isRedAlliance) {
+            this.cells = new Pose2D[] {
+                    redAllianceCell1,
+                    redAllianceCell2
+            };
+            this.robotResetPose = redAllianceRobotResetPose;
+        }
+        else {
+            this.cells = new Pose2D[] {
+                    blueAllianceCell1,
+                    blueAllianceCell2
+            };
+            this.robotResetPose = blueAllianceRobotResetPose;
+        }
+
+        this.selectedCell = 0;
     }
+
 
     @Override
     public void periodic() {
         robot.odo.update();
     }
 
-    public void mecanumDrive (double forward, double strafe, double turn, boolean ps){
-        double lerp =0.15;
+    public void mecanumDrive (double forward, double strafe, double turn, boolean ps, boolean start, boolean back){
+        botCurrentPose2D = robot.odo.getPosition();
+
+        if (back && debounceTimer.seconds() >= DEBOUNCE_THRESHOLD) { ///How do add debounce timer?
+            debounceTimer.reset();
+            robot.odo.setPosition(robotResetPose);
+        }
+
+        double lerp = 0.75;
 
         if (Math.abs(forward) < STICK_DEADBAND) forward = 0.0;
         if (Math.abs(strafe) < STICK_DEADBAND) strafe = 0.0;
 
+        ///Field Centric
+        if (start && debounceTimer.seconds() >= DEBOUNCE_THRESHOLD) {
+            debounceTimer.reset();
+            isFieldCentric = !isFieldCentric;
+        }
+
+        if (isFieldCentric) {
+            double botHeadingRad = -botCurrentPose2D.getHeading(AngleUnit.RADIANS);
+            double cos = Math.cos(botHeadingRad);
+            double sin = Math.sin(botHeadingRad);
+
+            double rotX = strafe * cos - forward * sin;
+            double rotY = strafe * sin + forward * cos;
+
+            forward = rotY;
+            strafe = rotX;
+        }
+
         selectedCell = chooseCell(
-                robot.odo.getPosX(DistanceUnit.INCH),
-                robot.odo.getPosY(DistanceUnit.INCH),
+                botCurrentPose2D.getX(DistanceUnit.INCH),
+                botCurrentPose2D.getY(DistanceUnit.INCH),
                 selectedCell
         );
 
         Pose2D targetCell = cells[selectedCell];
 
         double error = wrapDegrees(
-                getTargetHeading(robot.odo.getPosX(DistanceUnit.INCH), robot.odo.getPosY(DistanceUnit.INCH), targetCell)
-                        - robot.odo.getHeading(UnnormalizedAngleUnit.DEGREES)
+                getTargetHeading(botCurrentPose2D.getX(DistanceUnit.INCH), botCurrentPose2D.getY(DistanceUnit.INCH), targetCell)
+                        - botCurrentPose2D.getHeading(AngleUnit.DEGREES)
         );
 
         if (ps) {
@@ -87,7 +136,7 @@ public class RobotDriveSubsystem extends SubsystemBase {
         else {
             lastForward = lastForward + lerp*(forward - lastForward);
             lastStrafe = lastStrafe + lerp * (strafe - lastStrafe);
-            lastTurn = lastTurn + lerp * (turn - lastTurn);
+            lastTurn = lastTurn + lerp * (turn * MANUAL_TURN_SCALE - lastTurn);
 
             FLPower = lastForward + lastStrafe + lastTurn;
             FRPower = lastForward - lastStrafe - lastTurn;
@@ -147,6 +196,10 @@ public class RobotDriveSubsystem extends SubsystemBase {
 
     private double wrapDegrees(double angle) {
         return ((angle + 180) % 360 + 360) % 360 - 180;
+    }
+
+    public Pose2D getCurrentPose2D () {
+        return botCurrentPose2D;
     }
 
 }
