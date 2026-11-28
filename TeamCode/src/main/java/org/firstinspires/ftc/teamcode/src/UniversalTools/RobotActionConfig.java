@@ -78,7 +78,7 @@ public class RobotActionConfig {
     public static final Pose2D blueAllianceCell1 = new Pose2D(DistanceUnit.INCH, -11, -16, AngleUnit.DEGREES, 0);
     public static final Pose2D blueAllianceCell2 = new Pose2D(DistanceUnit.INCH, -11, 16, AngleUnit.DEGREES, 0);
 
-    public static final Pose2D redAllianceRobotResetPose = new Pose2D(DistanceUnit.INCH, -63.747433622047, -11.10937008, AngleUnit.DEGREES, 0);
-    public static final Pose2D blueAllianceRobotResetPose = new Pose2D(DistanceUnit.INCH, -63.747433622047, -11.10937008, AngleUnit.DEGREES, 0);
+    public static final Pose2D redAllianceRobotResetPose = new Pose2D(DistanceUnit.INCH, -66, -11.10937008, AngleUnit.DEGREES, 0); ///-63.747433622047
+    public static final Pose2D blueAllianceRobotResetPose = new Pose2D(DistanceUnit.INCH, -66, -11.10937008, AngleUnit.DEGREES, 0);
 
 }
