@@ -46,6 +46,8 @@ public class RobotDriveSubsystem extends SubsystemBase {
     private ElapsedTime debounceTimer = new ElapsedTime();
     private double DEBOUNCE_THRESHOLD = 0.25;
 
+    private Pose2D botCurrentPose2D;
+
     public RobotDriveSubsystem (RobotHardware robot, boolean isRedAlliance) {
         this.robot = robot;
 
@@ -74,6 +76,8 @@ public class RobotDriveSubsystem extends SubsystemBase {
     }
 
     public void mecanumDrive (double forward, double strafe, double turn, boolean ps, boolean start, boolean back){
+        botCurrentPose2D = robot.odo.getPosition();
+
         if (back && debounceTimer.seconds() >= DEBOUNCE_THRESHOLD) { ///How do add debounce timer?
             debounceTimer.reset();
             robot.odo.setPosition(robotResetPose);
@@ -91,7 +95,7 @@ public class RobotDriveSubsystem extends SubsystemBase {
         }
 
         if (isFieldCentric) {
-            double botHeadingRad = -robot.odo.getHeading(AngleUnit.RADIANS);
+            double botHeadingRad = -botCurrentPose2D.getHeading(AngleUnit.RADIANS);
             double cos = Math.cos(botHeadingRad);
             double sin = Math.sin(botHeadingRad);
 
@@ -103,16 +107,16 @@ public class RobotDriveSubsystem extends SubsystemBase {
         }
 
         selectedCell = chooseCell(
-                robot.odo.getPosX(DistanceUnit.INCH),
-                robot.odo.getPosY(DistanceUnit.INCH),
+                botCurrentPose2D.getX(DistanceUnit.INCH),
+                botCurrentPose2D.getY(DistanceUnit.INCH),
                 selectedCell
         );
 
         Pose2D targetCell = cells[selectedCell];
 
         double error = wrapDegrees(
-                getTargetHeading(robot.odo.getPosX(DistanceUnit.INCH), robot.odo.getPosY(DistanceUnit.INCH), targetCell)
-                        - robot.odo.getHeading(UnnormalizedAngleUnit.DEGREES)
+                getTargetHeading(botCurrentPose2D.getX(DistanceUnit.INCH), botCurrentPose2D.getY(DistanceUnit.INCH), targetCell)
+                        - botCurrentPose2D.getHeading(AngleUnit.DEGREES)
         );
 
         if (ps) {
@@ -195,6 +199,10 @@ public class RobotDriveSubsystem extends SubsystemBase {
 
     private double wrapDegrees(double angle) {
         return ((angle + 180) % 360 + 360) % 360 - 180;
+    }
+
+    public Pose2D getCurrentPose2D () {
+        return botCurrentPose2D;
     }
 
 }
