@@ -23,7 +23,7 @@ public class IntakeCommand extends CommandBase {
     private final ElapsedTime runTime = new ElapsedTime();
     private double SPIN_UP_SECONDS = 0.5;
     private double LOW_SPEED_SECONDS = 0.25;
-    private double MIN_SPEED_FRACTION = 0.95;
+    private double MIN_SPEED_FRACTION = 0.90;
 
     private double lowSpeedSince;
     private boolean intakeReachedOperatingSpeed;

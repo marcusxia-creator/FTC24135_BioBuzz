@@ -46,14 +46,14 @@ public class RobotActionConfig {
     // Shooter subsystem
     public static double shooterSpoolUpTimeSeconds = 0.75;
     public static double shooterLimiterRetractTimeSeconds = 1.75;
-    public static double shooterReadyMinimumTargetFraction = 0.93;
+    public static double shooterReadyMinimumTargetFraction = 0.94;
     public static double shooterReadyStabilityWindowSeconds = 0.30;
     public static double shooterGearRatio            = 1; //30 to 40
     public static double shooterTicksPerRev          = 28.0;
     public static double rightShooterKp              = 0.13;
     public static double rightShooterKi              = 0.000033;
     public static double rightShooterKd              = 0.010;
-    public static double rightShooterKf              = 0.97;
+    public static double rightShooterKf              = 1.0;
     public static double shooterTargetVelocityRPM    = 3480.0;
     public static double maxVelocityRPM              = 5200.0;
     public static double REF_VOLTAGE                 = 13.1;
@@ -78,7 +78,7 @@ public class RobotActionConfig {
     public static final Pose2D blueAllianceCell1 = new Pose2D(DistanceUnit.INCH, -11, -16, AngleUnit.DEGREES, 0);
     public static final Pose2D blueAllianceCell2 = new Pose2D(DistanceUnit.INCH, -11, 16, AngleUnit.DEGREES, 0);
 
-    public static final Pose2D redAllianceRobotResetPose = new Pose2D(DistanceUnit.INCH, -62.2152480315, 41.05480748031, AngleUnit.DEGREES, -90);
-    public static final Pose2D blueAllianceRobotResetPose = new Pose2D(DistanceUnit.INCH, -62.2152480315, 41.05480748031, AngleUnit.DEGREES, -90);
+    public static final Pose2D redAllianceRobotResetPose = new Pose2D(DistanceUnit.INCH, -63.747433622047, -11.10937008, AngleUnit.DEGREES, 0);
+    public static final Pose2D blueAllianceRobotResetPose = new Pose2D(DistanceUnit.INCH, -63.747433622047, -11.10937008, AngleUnit.DEGREES, 0);
 
 }
