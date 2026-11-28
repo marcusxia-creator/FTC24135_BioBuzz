@@ -62,7 +62,7 @@ public class Red extends CommandOpMode {
                         ? gamepad1Ex.getRightX() : gamepad2Ex.getRightX(),
                 () -> Math.abs(gamepad1Ex.getLeftX()) > 0.05
                         ? gamepad1Ex.getLeftX() : gamepad2Ex.getLeftX(),
-                () -> gamepad1Ex.getButton(GamepadKeys.Button.PS) || gamepad2Ex.getButton(GamepadKeys.Button.PS),
+                () -> gamepad1Ex.getButton(GamepadKeys.Button.PS) || gamepad2Ex.getButton(GamepadKeys.Button.PS) || (gamepad1Ex.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) >= 0.6) || (gamepad2Ex.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) >= 0.6),
                 () -> gamepad1Ex.getButton(GamepadKeys.Button.START) || gamepad2Ex.getButton(GamepadKeys.Button.START),
                 () -> gamepad1Ex.getButton(GamepadKeys.Button.BACK) || gamepad2Ex.getButton(GamepadKeys.Button.BACK)
         ));
@@ -96,7 +96,6 @@ public class Red extends CommandOpMode {
         telemetry.addData("Intake Active Power", "%.2f", robot.intakeMotor.getPower());
         telemetry.addData("Intake velocity", intake.getSampledIntakeTicksPerSecond());
         telemetry.addData("Intake RPM", "%.1f", intake.getIntakeRPM());
-        telemetry.addData("Intake Full", intake.isIntakeFull());
         telemetry.addLine("--- SHOOTER TELEMETRY ---");
         telemetry.addData("Shooter Target RPM", "%.1f", targetShooterRPM);
         telemetry.addData("Shooter Current RPM", "%.1f", currentShooterRPM);

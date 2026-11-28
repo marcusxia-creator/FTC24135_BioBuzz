@@ -29,7 +29,7 @@ public class RobotActionConfig {
     // Intake RPM threshold for full/jammed detection.
     public static double intakeFullRPMThreshold     = 300.0;
     public static double intakeTransferRPM          = 600.0;
-    public static double intakeTargetRPM            = 600.0;
+    public static double intakeTargetRPM            = 3500.0;
 
     // Transfer subsystem
     public static double transferGearRatio          = 1.0;
@@ -44,9 +44,9 @@ public class RobotActionConfig {
     // Transfer RPM threshold for full/jammed detection.
 
     // Shooter subsystem
-    public static double shooterSpoolUpTimeSeconds = 2.0;
+    public static double shooterSpoolUpTimeSeconds = 0.75;
     public static double shooterLimiterRetractTimeSeconds = 1.75;
-    public static double shooterReadyMinimumTargetFraction = 0.975;
+    public static double shooterReadyMinimumTargetFraction = 0.93;
     public static double shooterReadyStabilityWindowSeconds = 0.30;
     public static double shooterGearRatio            = 1; //30 to 40
     public static double shooterTicksPerRev          = 28.0;
@@ -73,10 +73,10 @@ public class RobotActionConfig {
 
 
     ///Pose Values
-    public static final Pose2D redAllianceCell1 = new Pose2D(DistanceUnit.INCH, 16, -12, AngleUnit.DEGREES, 0); ///Pose2D(DistanceUnit.INCH, 13, -12.75, AngleUnit.DEGREES, 0);
-    public static final Pose2D redAllianceCell2 = new Pose2D(DistanceUnit.INCH, -16, -12, AngleUnit.DEGREES, 0);
-    public static final Pose2D blueAllianceCell1 = new Pose2D(DistanceUnit.INCH, -16, 12, AngleUnit.DEGREES, 0);
-    public static final Pose2D blueAllianceCell2 = new Pose2D(DistanceUnit.INCH, 16, 12, AngleUnit.DEGREES, 0);
+    public static final Pose2D redAllianceCell1 = new Pose2D(DistanceUnit.INCH, -11, -16, AngleUnit.DEGREES, 0); ///Pose2D(DistanceUnit.INCH, 16, -12, AngleUnit.DEGREES, 0);
+    public static final Pose2D redAllianceCell2 = new Pose2D(DistanceUnit.INCH, -11, 16, AngleUnit.DEGREES, 0);
+    public static final Pose2D blueAllianceCell1 = new Pose2D(DistanceUnit.INCH, -11, -16, AngleUnit.DEGREES, 0);
+    public static final Pose2D blueAllianceCell2 = new Pose2D(DistanceUnit.INCH, -11, 16, AngleUnit.DEGREES, 0);
 
     public static final Pose2D redAllianceRobotResetPose = new Pose2D(DistanceUnit.INCH, -32, -7.5, AngleUnit.DEGREES, 0);
     public static final Pose2D blueAllianceRobotResetPose = new Pose2D(DistanceUnit.INCH, 32, 7.5, AngleUnit.DEGREES, 180);

@@ -100,13 +100,6 @@ public class IntakeSubsystem extends SubsystemBase {
     /**
      * Returns true when rollers are running and intake RPM drops below threshold.
      */
-    public boolean isIntakeFull() {
-        if (!rollersRunning) {
-            return false;
-        }
-        return intakeRunTimer.seconds() >= INTAKE_STARTUP_GRACE_SECONDS
-                && getIntakeRPM() < intakeFullRPMThreshold;
-    }
 
     private void startRollers() {
         if (!rollersRunning) intakeRunTimer.reset();
