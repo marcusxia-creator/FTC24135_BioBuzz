@@ -2,8 +2,10 @@ package org.firstinspires.ftc.teamcode.Auto;
 
 import static org.firstinspires.ftc.teamcode.Auto.AutoPathingConfig.*;
 import static org.firstinspires.ftc.teamcode.lib.CommandBase.PrebuiltActions.ActionParallel.TERMINATIONTYPE.ALL;
+import static org.firstinspires.ftc.teamcode.lib.CommandBase.PrebuiltActions.ActionParallel.TERMINATIONTYPE.ANY;
 import static org.firstinspires.ftc.teamcode.lib.CommandBase.PrebuiltActions.ActionParallel.TERMINATIONTYPE.FIRST;
 import static org.firstinspires.ftc.teamcode.lib.CommandBase.PrebuiltActions.ActionParallel.TERMINATIONTYPE.NONE;
+import static org.firstinspires.ftc.teamcode.lib.IceWaddler2.IWConfig.maxSpeed;
 import static org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Math.Measurement.Units.Unit.deg;
 import static org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Math.Measurement.Units.Unit.feet;
 import static org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Math.Measurement.Units.Unit.metersPerSecond;
@@ -19,6 +21,8 @@ import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import org.firstinspires.ftc.teamcode.lib.CommandBase.Action;
 import org.firstinspires.ftc.teamcode.lib.CommandBase.PrebuiltActions.ActionParallel;
 import org.firstinspires.ftc.teamcode.lib.CommandBase.PrebuiltActions.ActionSeries;
+import org.firstinspires.ftc.teamcode.lib.CommandBase.PrebuiltActions.ActionSwitchOnInit;
+import org.firstinspires.ftc.teamcode.lib.CommandBase.PrebuiltActions.ConditionalStandby;
 import org.firstinspires.ftc.teamcode.lib.CommandBase.PrebuiltActions.Delay;
 import org.firstinspires.ftc.teamcode.lib.CommandBase.ScheduledOpMode;
 import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.IceWaddler;
@@ -39,11 +43,10 @@ import org.firstinspires.ftc.teamcode.src.Subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.LimelightSubSystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.TransferSubsystem;
+import org.firstinspires.ftc.teamcode.src.UniversalTools.Alliance;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.RobotHardware;
 
-@Config
-@Disabled
-@Autonomous(name="Dynamic Right Side Auto (Unimplemented, waiting for limelight)",preselectTeleOp="Basic TeleOp")
+@Autonomous(name="Dynamic Right Side Auto",preselectTeleOp="Basic TeleOp")
 public class RightSideAuto_Dynamic extends ScheduledOpMode {
     RobotHardware robot;
     IceWaddler waddler;
@@ -67,13 +70,14 @@ public class RightSideAuto_Dynamic extends ScheduledOpMode {
         transfer=new TransferSubsystem(robot);
         shooter=new ShooterSubsystem(robot);
         limelight=new LimelightSubSystem(robot);
+        limelight.init(Alliance.BLUE);
 
         //All just inits, like in teleop
 
         //softstart ramp servos
         robot.leftFlowerRampServo.setPosition(flowerRampUpPos);
         robot.rightFlowerRampServo.setPosition(flowerRampUpPos);
-        robot.pollenLimitingServo.setPosition(limiterDownPos);
+        robot.pollenLimitingServo.setPosition(limiterDownPos);limelight.isTipped(percentYield);
 
         //The path is an action series, which starts at action 1 and moves to the next as soon as the current action is complete
 
@@ -83,83 +87,89 @@ public class RightSideAuto_Dynamic extends ScheduledOpMode {
                 //move and shoot in left hive
                 //This actionParallel moves toward the left hive shooting position while simultaneously spooling up the flywheel. The `FIRST` termination type means that this ActionParellel ends and moves to the next action when the robot reaches the end point and the `motionaction` ends
                 new ActionParallel(FIRST,
-                        waddler.new MotionAction(new Line(new PathingPoint(leftHive), new maxSpeedMP(), new linearHP(), new String[]{})),//Drives in a straight line towards the shooting position. This is the terminating action
+                        waddler.new MotionAction(new Line(new PathingPoint(rightHive), new maxSpeedMP(), new linearHP(), new String[]{})),//Drives in a straight line towards the shooting position. This is the terminating action
                         shooter.new spoolFlywheelAction()),//This action spools up the flywheel without shooting
                 //Holds robot still for 2 seconds to spool flywheel
                 new ActionParallel(FIRST,
-                        new Delay(1),
-                        waddler.new MotionAction(new holdPos(new String[]{})),
-                        shooter.new spoolFlywheelAction()
+                        shooter.new spoolFlywheelAction(),
+                        waddler.new MotionAction(new holdPos(new String[]{}))
                 ),
                 //This actionParallel simultaneously runs the shooter while holding the robot still for the defined shootTime. The FIRST termination type means that this action ends when the shooting delay ends
                 new ActionParallel(FIRST,
-                        new Delay(shootTime),shooter.new ShootAction(),transfer.new ShootTransferAction(),
-                        waddler.new MotionAction(new holdPos(new String[]{}))),//Holds the robot still
-
-                //Drive towards the wall in an arc area to intake
-                waddler.new MotionAction(new FixedArc(new Vector(wallIntake.getX(),leftHive.getY()),new PositiveAngle(90,deg),COUNTERCLOCKWISE,new Scalar(0,metersPerSecond),wallIntake.getHeading(),new maxSpeedMP(),new linearHP(),new String[]{})),
-
-                new ActionParallel(FIRST,
-                        waddler.new MotionAction(new Line(new PathingPoint(wallIntake),new maxSpeedMP(wallIntakeSpeed),new linearHP(), new String[]{})),
-                        intake.new wallIntakeAction()),
-                //Move back to shootpos
-                new ActionParallel(FIRST,
-                        waddler.new MotionAction(new Line(new PathingPoint(leftHive),new maxSpeedMP(),new SCurveHP(),new String[]{})),
-                        shooter.new spoolFlywheelAction()),
-
-                //Hold still and shoot
-                new ActionParallel(FIRST,
-                        new Delay(shootTime),shooter.new ShootAction(),transfer.new ShootTransferAction(),
+                        new Delay(shootTime),
+                        shooter.new ShootAction(),
+                        transfer.new ShootTransferAction(),
+                        intake.new ShootIntakeAction(),
                         waddler.new MotionAction(new holdPos(new String[]{}))),//Holds the robot still
 
                 //Move and intake from the first flower
                 //This ActionParallel drives in a straight line towards the first flower, and runs the intake to pre-extend the ramp. The `ALL` termination type means the action ends when all actions are complete
-                new ActionParallel(ALL,
-                        intake.new flowerIntakeAction(),//Run intake, mostly to drop the ramp
-                        waddler.new MotionAction(new Line(new PathingPoint(flower1), new maxSpeedMP(), new linearHP(), new String[]{}))),//Drive toward the flower
+                new ActionParallel(FIRST,
+                        waddler.new MotionAction(new Line(new PathingPoint(flower1), new maxSpeedMP(), new linearHP(), new String[]{})),
+                        intake.new flowerIntakeAction()//Run intake, mostly to drop the ramp
+                ),//Drive toward the flower
                 //This action runs the intake while holding the robot still for the defined intakeTime
                 new ActionParallel(FIRST,
-                        new Delay(intakeTime),intake.new flowerIntakeAction(),
+                        new Delay(intakeTime),intake.new flowerIntakeAction(),transfer.new IntakeTransferAction(),
                         waddler.new MotionAction(new holdPos(new String[]{}))),//Holds robot still
 
-                //Drive toward right hive and shoot
-                //This actionParallel drives toward the shooting position for the right hive, begin to spool the flywheel, and continues to run the intake to keep the ramp down and avoid flipping the robot against the flower
-                //The endpoint is defined such that it ends at the start of the next arc, the positions of which will be explained later
-                //Note that this is a continuous movement, such that this motion flows into the next arc without stopping, and instead moves at a constant 1m/s when crossing through the endpoint
-                //                                                                                                                                               this speed is defined here ⌄ ⌄ ⌄ ⌄ ⌄ ⌄ ⌄ ⌄ ⌄ ⌄ ⌄ ⌄ ⌄ ⌄ ⌄ ⌄ ⌄ ⌄
                 new ActionParallel(FIRST,
-                        waddler.new MotionAction(new Line(new PathingPoint(new Position(new Vector(rightHive.getX().add(arcRadius), rightHive.getY().sub(arcRadius)),rightHive.getHeading()),new Scalar(1,metersPerSecond)), new maxSpeedMP(), new linearHP(), new String[]{})),
-                        intake.new flowerIntakeAction(),//Continue running the intake. The intake will stop and the ramp will retract at the end of the actionParallel
-                        shooter.new spoolFlywheelAction()),
-                //This action spools the flywheel while moving in an arc to the shooting position
-                //the radius for the arc is defined above as `arcRadius`. It covers an angle of 90°, and ends at the right hive shooting pos. It should flow pretty smoothly from the last movement. Note that FixedArcs are defined by the center and angle of sweep. The movement is also restricted to a max speed of 1m/s
-                new ActionParallel(ALL,shooter.
-                        new spoolFlywheelAction(),
-                        waddler.new MotionAction(new FixedArc(new Vector(rightHive.getX().add(arcRadius),rightHive.getY()),new PositiveAngle(90,deg), ArcDirection.CLOCKWISE,new Scalar(0,metersPerSecond),rightHive.getHeading(), new maxSpeedMP(new Scalar(1,metersPerSecond)), new linearHP(), new String[]{}))),
-                //As before, this actionParallel simultaneously runs the shooter while holding the robot still for the shooting duration
+                        waddler.new MotionAction(new Line(new PathingPoint(rightHive), new maxSpeedMP(), new linearHP(), new String[]{})),//Drives in a straight line towards the shooting position. This is the terminating action
+                        intake.new flowerIntakeAction(),
+                        shooter.new spoolFlywheelAction()),//This action spools up the flywheel without shooting
+
                 new ActionParallel(FIRST,
-                        new Delay(shootTime),shooter.new ShootAction(),transfer.new ShootTransferAction(),
+                        new ActionParallel(ANY,new ConditionalStandby(()->limelight.isTipped(percentYield)),new Delay(tipDetectionTime)),
                         waddler.new MotionAction(new holdPos(new String[]{}))),
+
+                new ActionSwitchOnInit(()->limelight.isTipped(percentYield)?0:1,
+                        new ActionSeries(//If cell did not tip
+                                new ActionParallel(FIRST,
+                                        new Delay(shootTime),
+                                        shooter.new ShootAction(),
+                                        transfer.new ShootTransferAction(),
+                                        intake.new ShootIntakeAction(),
+                                        waddler.new MotionAction(new holdPos(new String[]{}))),//Holds the robot still
+                                waddler.new MotionAction(new Line(new PathingPoint(new Position(leftHive.getLinPos(),flower2.getAngPos()),maxSpeed),new maxSpeedMP(),new linearHP(),new String[]{}))
+                        ),
+                        new ActionSeries(//if cell did tip
+                                new ActionParallel(FIRST,
+                                        waddler.new MotionAction(new Line(new PathingPoint(leftHive),new maxSpeedMP(),new linearHP(),new String[]{})),
+                                        shooter.new spoolFlywheelAction()
+                                ),
+                                new ActionParallel(FIRST,
+                                        new Delay(shootTime),
+                                        shooter.new ShootAction(),
+                                        transfer.new ShootTransferAction(),
+                                        intake.new ShootIntakeAction(),
+                                        waddler.new MotionAction(new holdPos(new String[]{}))),//Holds the robot still
+                                waddler.new MotionAction(new Line(new PathingPoint(prep_flower2), new maxSpeedMP(), new linearHP(), new String[]{}))
+                        )
+                ),
+
                 //Move and intake from the second flower
                 //As before, this action moves toward the flower in a straight line while running the intake to lower the ramp
-                waddler.new MotionAction(new Line(new PathingPoint(prep_flower2), new maxSpeedMP(), new linearHP(), new String[]{})),
-                new ActionParallel(ALL,
-                        intake.new flowerIntakeAction(),
-                        waddler.new MotionAction(new Line(new PathingPoint(flower2), new maxSpeedMP(), new linearHP(), new String[]{}))),
+
+                new ActionParallel(FIRST,
+                        waddler.new MotionAction(new Line(new PathingPoint(flower2), new maxSpeedMP(), new linearHP(), new String[]{})),
+                        intake.new flowerIntakeAction(),transfer.new IntakeTransferAction()),
                 new ActionParallel(FIRST,
                         new Delay(intakeTime),intake.new flowerIntakeAction(),
                         waddler.new MotionAction(new holdPos(new String[]{}))),
                 new ActionParallel(ALL,
+                        waddler.new MotionAction(new Line(new PathingPoint(post_flower2), new maxSpeedMP(), new linearHP(), new String[]{})),
                         intake.new flowerIntakeAction(),
-                        shooter.new spoolFlywheelAction(),
-                        waddler.new MotionAction(new Line(new PathingPoint(post_flower2), new maxSpeedMP(), new linearHP(), new String[]{}))),
+                        shooter.new spoolFlywheelAction()),
                 //Move to the right hive shooting pos and shoot
                 new ActionParallel(ALL,
                         shooter.new spoolFlywheelAction(),
-                        waddler.new MotionAction(new Line(new PathingPoint(rightHive), new maxSpeedMP(), new linearHP(), new String[]{})),
+                        waddler.new MotionAction(new Line(new PathingPoint(leftHive), new maxSpeedMP(), new linearHP(), new String[]{})),
                         intake.new flowerIntakeAction()),
                 new ActionParallel(FIRST,
-                        new Delay(shootTime),shooter.new ShootAction(),transfer.new ShootTransferAction(),
+                        new Delay(shootTime),
+                        shooter.new ShootAction(),
+                        transfer.new ShootTransferAction(),
+                        intake.new ShootIntakeAction(),
                         waddler.new MotionAction(new holdPos(new String[]{}))),
 
                 //Move to park
@@ -167,7 +177,7 @@ public class RightSideAuto_Dynamic extends ScheduledOpMode {
         );
 
         //Register the path into the root action
-        rootAction=new ActionParallel(NONE,
+        rootAction=new ActionParallel(NONE,()->limelight.run(),
                 path//,telemetry or smth, if needed
         );
     }

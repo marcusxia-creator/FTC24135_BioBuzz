@@ -29,7 +29,6 @@ import org.firstinspires.ftc.teamcode.src.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.TransferSubsystem;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.RobotHardware;
 
-@Config
 @Autonomous(name="1 Tip Right Side Auto",preselectTeleOp="Basic TeleOp")
 public class RightSideAuto_1Tip extends ScheduledOpMode {
     RobotHardware robot;
@@ -94,6 +93,7 @@ public class RightSideAuto_1Tip extends ScheduledOpMode {
                 new ActionParallel(FIRST,
                         new Delay(intakeTime),
                         intake.new flowerIntakeAction(),
+                        transfer.new IntakeTransferAction(),
                         waddler.new MotionAction(new holdPos(new String[]{}))),//Holds robot still
 
                 //Drive toward right hive and shoot

@@ -107,4 +107,21 @@ public class TransferSubsystem extends SubsystemBase {
             stopTransfer();
         }
     }
+
+    public class IntakeTransferAction implements Action{
+        @Override
+        public void init() {
+            intakeTransfer();
+        }
+
+        @Override
+        public void loop() {
+            runTransfer();
+        }
+
+        @Override
+        public void shutdown() {
+            stopTransfer();
+        }
+    }
 }
