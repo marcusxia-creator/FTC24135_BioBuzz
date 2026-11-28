@@ -4,6 +4,7 @@ import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
+import org.firstinspires.ftc.teamcode.src.UniversalTools.Alliance;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.RobotHardware;
 
 import java.util.ArrayList;
@@ -21,12 +22,6 @@ public class LimelightSubSystem extends SubsystemBase {
         this.robot = robot;
     }
 
-    private enum Alliance {
-        RED,
-        BLUE
-    }
-
-    private Alliance alliance;
 
     public void init(Alliance alliance) {
         if (alliance == Alliance.RED) {
@@ -63,20 +58,10 @@ public class LimelightSubSystem extends SubsystemBase {
     }
 
     public boolean isTipped(double percentYield) {
-        if (percentYield > 100) {
-            percentYield = 100;
-        }
-
-        if (percentYield <= 0) {
-            percentYield = 25;
-        }
+        if (percentYield > 100) percentYield = 100;
+        if (percentYield <= 0) percentYield = 25;
 
         double percentDetected = ((double) tagDetected.size() / maxTagCount) * 100;
-        /*
-        if (percentDetected > 100) {
-            percentDetected = 100;
-        }
-         */
 
         return percentDetected >= percentYield;
     }

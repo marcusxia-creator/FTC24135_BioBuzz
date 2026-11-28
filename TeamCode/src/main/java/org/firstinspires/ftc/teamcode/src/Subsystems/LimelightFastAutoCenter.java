@@ -225,7 +225,7 @@ public class LimelightFastAutoCenter extends SubsystemBase {
                 }
             }
 
-            // Step 3: Find facing cluster (Zero-allocation comparison)
+            // Step 3: Find facing cluster
             ClusterTracker bestTracker = null;
             int maxCount = 0;
             double highestAvgTy = -999.0;
