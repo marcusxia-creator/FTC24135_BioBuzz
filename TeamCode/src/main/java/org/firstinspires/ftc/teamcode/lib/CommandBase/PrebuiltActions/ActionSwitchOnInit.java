@@ -6,8 +6,8 @@ import java.util.function.Supplier;
 
 public class ActionSwitchOnInit implements Action{
     Supplier<Integer> switchPosSupplier;
+    int switchPos;
     Action[] actionList;
-    Action activeAction;
 
     public ActionSwitchOnInit(Supplier<Integer> switchPosMethod, Action... actions){
         this.switchPosSupplier=switchPosMethod;
@@ -24,22 +24,22 @@ public class ActionSwitchOnInit implements Action{
 
     @Override
     public void init(){
-        activeAction=actionList[switchPosSupplier.get()];
-        activeAction.init();
+        switchPos=switchPosSupplier.get();
+        actionList[switchPos].init();
     }
 
     @Override
     public void loop(){
-        activeAction.init();
+        actionList[switchPos].init();
     }
 
     @Override
     public void shutdown() {
-        activeAction.shutdown();
+        actionList[switchPos].shutdown();
     }
 
     @Override
     public boolean finished() {
-        return activeAction.finished();
+        return actionList[switchPos].finished();
     }
 }

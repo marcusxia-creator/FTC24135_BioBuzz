@@ -79,9 +79,7 @@ public class RightSideAuto_1Tip extends ScheduledOpMode {
                 //This actionParallel simultaneously runs the shooter while holding the robot still for the defined shootTime. The FIRST termination type means that this action ends when the shooting delay ends
                 new ActionParallel(FIRST,
                         new Delay(shootTime),
-                        shooter.new ShootAction(),
-                        transfer.new ShootTransferAction(),
-                        intake.new ShootIntakeAction(),
+                        new AutoActions.combinedShootAction(shooter,intake,transfer),
                         waddler.new MotionAction(new holdPos(new String[]{}))),//Holds the robot still
 
                 //Move and intake from the first flower
@@ -109,9 +107,7 @@ public class RightSideAuto_1Tip extends ScheduledOpMode {
                 //As before, this actionParallel simultaneously runs the shooter while holding the robot still for the shooting duration
                 new ActionParallel(FIRST,
                         new Delay(shootTime),
-                        shooter.new ShootAction(),
-                        transfer.new ShootTransferAction(),
-                        intake.new ShootIntakeAction(),
+                        new AutoActions.combinedShootAction(shooter,intake,transfer),
                         waddler.new MotionAction(new holdPos(new String[]{}))),
                 //Move to park
                 waddler.new MotionAction(new Line(new PathingPoint(park_midPoint,new Scalar(1,metersPerSecond)), new maxSpeedMP(), new linearHP(), new String[]{})),

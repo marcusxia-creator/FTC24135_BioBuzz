@@ -70,9 +70,7 @@ public class RightSideAuto_2Tip extends ScheduledOpMode {
                 //This actionParallel simultaneously runs the shooter while holding the robot still for the defined shootTime. The FIRST termination type means that this action ends when the shooting delay ends
                 new ActionParallel(FIRST,
                         new Delay(shootTime),
-                        shooter.new ShootAction(),
-                        transfer.new ShootTransferAction(),
-                        intake.new ShootIntakeAction(),
+                        new AutoActions.combinedShootAction(shooter,intake,transfer),
                         waddler.new MotionAction(new holdPos(new String[]{}))),//Holds the robot still
 
                 /* Wall intake usually not needed
@@ -124,15 +122,13 @@ public class RightSideAuto_2Tip extends ScheduledOpMode {
                 //As before, this actionParallel simultaneously runs the shooter while holding the robot still for the shooting duration
                 new ActionParallel(FIRST,
                         new Delay(shootTime),
-                        shooter.new ShootAction(),
-                        transfer.new ShootTransferAction(),
-                        intake.new ShootIntakeAction(),
+                        new AutoActions.combinedShootAction(shooter,intake,transfer),
                         waddler.new MotionAction(new holdPos(new String[]{}))),
                 //Move and intake from the second flower
                 //As before, this action moves toward the flower in a straight line while running the intake to lower the ramp
                 waddler.new MotionAction(new Line(new PathingPoint(prep_flower2), new maxSpeedMP(), new linearHP(), new String[]{})),
                 new ActionParallel(FIRST,
-                        waddler.new MotionAction(new Line(new PathingPoint(flower2), new maxSpeedMP(), new linearHP(), new String[]{})),
+                        waddler.new MotionAction(new Line(new PathingPoint(flower2), new maxSpeedMP(flower2ApproachSpeed), new linearHP(), new String[]{})),
                         intake.new flowerIntakeAction(),transfer.new IntakeTransferAction()),
                 new ActionParallel(FIRST,
                         new Delay(intakeTime),intake.new flowerIntakeAction(),
@@ -142,15 +138,13 @@ public class RightSideAuto_2Tip extends ScheduledOpMode {
                         intake.new flowerIntakeAction(),
                         shooter.new spoolFlywheelAction()),
                 //Move to the right hive shooting pos and shoot
-                new ActionParallel(ALL,
-                        shooter.new spoolFlywheelAction(),
+                new ActionParallel(FIRST,
                         waddler.new MotionAction(new Line(new PathingPoint(leftHive), new maxSpeedMP(), new linearHP(), new String[]{})),
+                        shooter.new spoolFlywheelAction(),
                         intake.new flowerIntakeAction()),
                 new ActionParallel(FIRST,
                         new Delay(shootTime),
-                        shooter.new ShootAction(),
-                        transfer.new ShootTransferAction(),
-                        intake.new ShootIntakeAction(),
+                        new AutoActions.combinedShootAction(shooter,intake,transfer),
                         waddler.new MotionAction(new holdPos(new String[]{}))),
 
                 //Move to park
