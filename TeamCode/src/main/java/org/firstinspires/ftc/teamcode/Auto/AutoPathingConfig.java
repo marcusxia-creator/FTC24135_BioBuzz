@@ -14,7 +14,7 @@ public class AutoPathingConfig {
     public static Scalar wallDistance=new Scalar(5.2,feet);//The distance from the centerline when the robot starts against the wall
     public static Scalar shootDistance=new Scalar(4.55,feet);//The distance from the centerline at which the robot should shoot
     public static Scalar flowerDistance=new Scalar(4.65,feet);//The distance from the centerline at which the robot should intake from flowers. A larger value means closer to the wall
-    public static Scalar flowerShakeOffset=new Scalar(1,in);
+    public static Scalar flowerShakeOffset=new Scalar(6,in);
 
 
     //Pathing Positions. All positions are in x,y, as on a graph, and headings are clockwise from vertical
@@ -27,7 +27,7 @@ public class AutoPathingConfig {
     public static final Position flower1Shake=new Position(new Vector(flower1.getX(),flower1.getY().add(flowerShakeOffset)),flower1.getAngPos());
     public static final Position prep_flower2=new Position(new Vector(-3,-2,feet),new NormalizedAngle(-90,deg));
     public static final Position flower2=new Position(new Vector(flowerDistance.multiply(-1),new Scalar(-2,feet)),new NormalizedAngle(-90,deg)); //The position that the robot goes to intake from the second flower. This is the flower closest to the right hive.
-    public static final Position flower2Shake=new Position(new Vector(flower2.getX().add(flowerShakeOffset),flower2.getY()),flower1.getAngPos());
+    public static final Position flower2Shake=new Position(new Vector(flower2.getX().add(flowerShakeOffset),flower2.getY()),flower2.getAngPos());
     public static final Position post_flower2=new Position(new Vector(-3,-2,feet),new NormalizedAngle(-90,deg));
     public static final Position parkPoint=new Position(new Vector(-3.5,-4.6,feet),new NormalizedAngle(-90,deg));//This is the position at which the robot parks at the end of auto
 
@@ -36,6 +36,7 @@ public class AutoPathingConfig {
     //Timings
     public static Scalar shootTime=new Scalar(4,s);//Amount of time needed to consistently shoot all four pollen
     public static Scalar intakeTime=new Scalar(2,s);//Amount of time to consistently intake all four pollen from flower
+    public static Scalar intakeShakeTime=new Scalar(0.5,s);
     public static Scalar tipDetectionTime=new Scalar(0.5,s);//Amount of time to wait for tip detection
 
     public static Scalar wallIntakeSpeed=new Scalar(1,metersPerSecond);

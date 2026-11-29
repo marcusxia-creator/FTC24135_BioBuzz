@@ -21,6 +21,7 @@ import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Math.Measurement.Speci
 import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Math.Measurement.SpecialMeasurements.Position;
 import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Math.Measurement.Vector;
 import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Pathing.PrebuiltMotionProfiles.linearHP;
+import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Pathing.PrebuiltMotionProfiles.linearMP;
 import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Pathing.PrebuiltMotionProfiles.maxSpeedMP;
 import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Pathing.PrebuiltPathingElements.Line;
 import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Pathing.PrebuiltPathingElements.holdPos;
@@ -92,7 +93,13 @@ public class RightSideAuto_1Tip extends ScheduledOpMode {
                         new Delay(intakeTime),
                         intake.new flowerIntakeAction(),
                         transfer.new IntakeTransferAction(),
-                        waddler.new MotionAction(new holdPos(new String[]{}))),//Holds robot still
+                        new ActionSeries(
+                                new ActionParallel(FIRST,new Delay(intakeShakeTime),waddler.new MotionAction(new holdPos(new String[]{}))),
+                                waddler.new MotionAction(new Line(new PathingPoint(flower1Shake),new linearMP(),new linearHP(),new String[]{})),
+                                waddler.new MotionAction(new Line(new PathingPoint(flower1),new linearMP(),new linearHP(),new String[]{})),
+                                waddler.new MotionAction(new holdPos(new String[]{}))
+                        )
+                ),
 
                 //Drive toward right hive and shoot
                 //This actionParallel drives toward the shooting position for the right hive, begin to spool the flywheel, and continues to run the intake to keep the ramp down and avoid flipping the robot against the flower
