@@ -37,26 +37,26 @@ public class RobotActionConfig {
     public static double transferMaxRPM             = 1150 * 0.85; ///This is placeholder, value need to be determined
     public static double transferIntakePower        = 0.5;
     public static double transferKp                 = 0.13;
-    public static double transferKi                 = 0.000033;
+    public static double transferKi                 = 0.0; ///0.000033
     public static double transferKd                 = 0.010;
-    public static double transferKf                 = 0.96;
+    public static double transferKf                 = 1.0;///0.96
     public static double transferTargetRPM          = 500.0;
     // Transfer RPM threshold for full/jammed detection.
 
     // Shooter subsystem
     public static double shooterSpoolUpTimeSeconds = 0.75;
     public static double shooterLimiterRetractTimeSeconds = 1.75;
-    public static double shooterReadyMinimumTargetFraction = 0.93;
+    public static double shooterReadyMinimumTargetFraction = 0.93; ///0.94
     public static double shooterReadyStabilityWindowSeconds = 0.30;
     public static double shooterGearRatio            = 1; //30 to 40
     public static double shooterTicksPerRev          = 28.0;
     public static double rightShooterKp              = 0.13;
-    public static double rightShooterKi              = 0.000033;
-    public static double rightShooterKd              = 0.010;
+    public static double rightShooterKi              = 0.0; ///0.000033
+    public static double rightShooterKd              = 0.011;
     public static double rightShooterKf              = 1.0;
     public static double shooterTargetVelocityRPM    = 3480.0;
     public static double maxVelocityRPM              = 5200.0;
-    public static double REF_VOLTAGE                 = 13.1;
+    public static double REF_VOLTAGE                 = 12.9;
 
     // Robot drive subsystem
     public static double driveLerp                   = 0.35;

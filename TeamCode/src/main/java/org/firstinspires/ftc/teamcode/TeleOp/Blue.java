@@ -16,6 +16,7 @@ import org.firstinspires.ftc.teamcode.src.Subsystems.RobotDriveSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.TransferSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.VoltageSubsystem;
+import org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.RobotHardware;
 
 @Config
@@ -95,6 +96,8 @@ public class Blue extends CommandOpMode {
         telemetry.addData("Intake Active Power", "%.2f", robot.intakeMotor.getPower());
         telemetry.addData("Intake velocity", intake.getSampledIntakeTicksPerSecond());
         telemetry.addData("Intake RPM", "%.1f", intake.getIntakeRPM());
+        telemetry.addData("transfer current RPM", transfer.getTransferRPM());
+        telemetry.addData("transfer target RPM", RobotActionConfig.transferTargetRPM);
         telemetry.addLine("--- SHOOTER TELEMETRY ---");
         telemetry.addData("& of Target", (shooter.getShooterRPM()/targetShooterRPM)*100);
         telemetry.addData("Shooter Target RPM", "%.1f", targetShooterRPM);
