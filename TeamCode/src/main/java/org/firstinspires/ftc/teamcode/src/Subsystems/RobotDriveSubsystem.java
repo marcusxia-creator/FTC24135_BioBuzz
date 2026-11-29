@@ -182,6 +182,9 @@ public class RobotDriveSubsystem extends SubsystemBase {
     public void addCurrentTelemetry(Telemetry telemetry) {
         telemetry.addData("Drive amps (FL / FR / BL / BR)", "%.2f / %.2f / %.2f / %.2f",
                 motorAmps[0], motorAmps[1], motorAmps[2], motorAmps[3]);
+        telemetry.addData("Drive filtered amps (FL / FR / BL / BR)",
+                "%.2f / %.2f / %.2f / %.2f",
+                filteredAmps[0], filteredAmps[1], filteredAmps[2], filteredAmps[3]);
         if (currentValid) {
             telemetry.addData("Drive peak filtered amps", "%.2f", maxFilteredAmps);
         } else {
