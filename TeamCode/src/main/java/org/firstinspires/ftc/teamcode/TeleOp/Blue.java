@@ -12,6 +12,7 @@ import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import org.firstinspires.ftc.teamcode.src.Commands.RobotDriveCommand;
 import org.firstinspires.ftc.teamcode.src.Subsystems.ControlSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.IntakeSubsystem;
+import org.firstinspires.ftc.teamcode.src.Subsystems.LimelightAutoCenter;
 import org.firstinspires.ftc.teamcode.src.Subsystems.RobotDriveSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.TransferSubsystem;
@@ -28,6 +29,7 @@ public class Blue extends CommandOpMode {
     private ControlSubsystem controls;
     private GamepadEx gamepad1Ex;
     private GamepadEx gamepad2Ex;
+    private LimelightAutoCenter limelight;
     private RobotHardware robot;
 
     public static double actualShooterRPM;
@@ -41,7 +43,9 @@ public class Blue extends CommandOpMode {
         robot = new RobotHardware(hardwareMap);
         robot.init();
 
-        robotDrive = new RobotDriveSubsystem(robot, isRedAlliance);
+        limelight = new LimelightAutoCenter(robot);
+        limelight.init(isRedAlliance);
+        robotDrive = new RobotDriveSubsystem(robot, limelight, isRedAlliance);
         intake = new IntakeSubsystem(robot);
         transfer = new TransferSubsystem(robot);
         shooter = new ShooterSubsystem(robot);

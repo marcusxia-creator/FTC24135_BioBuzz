@@ -20,6 +20,7 @@ public class RobotDriveSubsystem extends SubsystemBase {
     double lastStrafe;
     double lastTurn;
     private RobotHardware robot;
+    private LimelightAutoCenter limelight;
 
     ///DRIVE_N_TURN
     private Pose2D[] cells;
@@ -45,8 +46,9 @@ public class RobotDriveSubsystem extends SubsystemBase {
 
     private Pose2D botCurrentPose2D;
 
-    public RobotDriveSubsystem (RobotHardware robot, boolean isRedAlliance) {
+    public RobotDriveSubsystem (RobotHardware robot, LimelightAutoCenter limelight, boolean isRedAlliance) {
         this.robot = robot;
+        this.limelight = limelight;
 
         if (isRedAlliance) {
             this.cells = new Pose2D[] {
