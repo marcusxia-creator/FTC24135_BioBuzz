@@ -94,7 +94,7 @@ public class RightSideAuto_1Tip extends ScheduledOpMode {
                         intake.new flowerIntakeAction(),
                         transfer.new IntakeTransferAction(),
                         new ActionSeries(
-                                new ActionParallel(FIRST,new Delay(intakeShakeTime),waddler.new MotionAction(new holdPos(new String[]{}))),
+                                new Delay(intakeShakeTime),
                                 waddler.new MotionAction(new Line(new PathingPoint(flower1Shake),new linearMP(),new linearHP(),new String[]{})),
                                 waddler.new MotionAction(new Line(new PathingPoint(flower1),new linearMP(),new linearHP(),new String[]{})),
                                 waddler.new MotionAction(new holdPos(new String[]{}))

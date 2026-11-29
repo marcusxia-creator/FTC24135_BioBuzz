@@ -50,10 +50,10 @@ public class RobotActionConfig {
     public static double shooterReadyStabilityWindowSeconds = 0.30;
     public static double shooterGearRatio            = 1; //30 to 40
     public static double shooterTicksPerRev          = 28.0;
-    public static double rightShooterKp              = 0.13;
-    public static double rightShooterKi              = 0.0; ///0.000033
-    public static double rightShooterKd              = 0.011;
-    public static double rightShooterKf              = 1.0;
+    public static double rightShooterKp              = 0.04;
+    public static double rightShooterKi              = 0.05; ///0.000033
+    public static double rightShooterKd              = 0.0;
+    public static double rightShooterKf              = 1.05;
     public static double shooterTargetVelocityRPM    = 3480.0;
     public static double maxVelocityRPM              = 5200.0;
     public static double REF_VOLTAGE                 = 12.9;
