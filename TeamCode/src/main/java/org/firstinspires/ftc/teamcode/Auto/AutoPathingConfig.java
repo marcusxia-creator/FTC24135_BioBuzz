@@ -14,7 +14,7 @@ public class AutoPathingConfig {
     public static Scalar wallDistance=new Scalar(5.2,feet);//The distance from the centerline when the robot starts against the wall
     public static Scalar shootDistance=new Scalar(4.55,feet);//The distance from the centerline at which the robot should shoot
     public static Scalar flowerDistance=new Scalar(4.65,feet);//The distance from the centerline at which the robot should intake from flowers. A larger value means closer to the wall
-    public static Scalar flowerShakeOffset=new Scalar(6,in);
+    public static Scalar flowerShakeOffset=new Scalar(1,in);
 
 
     //Pathing Positions. All positions are in x,y, as on a graph, and headings are clockwise from vertical
