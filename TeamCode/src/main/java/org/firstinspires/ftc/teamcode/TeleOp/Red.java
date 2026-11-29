@@ -91,6 +91,7 @@ public class Red extends CommandOpMode {
         telemetry.addData("Loop Frequency Hz", "%.1f", loopFrequencyHz(dt));
         telemetry.addData("Run time timer type shi", getRuntime());
         telemetry.addData("Pose2D", robotDrive.getCurrentPose2D());
+        robotDrive.addCurrentTelemetry(telemetry);
 
         telemetry.addData("Intake Target Power", "%.1f", intake.getIntakeMotorPower());
         telemetry.addData("Intake Active Power", "%.2f", robot.intakeMotor.getPower());
@@ -108,6 +109,14 @@ public class Red extends CommandOpMode {
         telemetry.addData("Shooter power", robot.rightShooterMotor.getPower());
         telemetry.addData("Shooter Encoder Position", shooter.getShooterEncoderPosition());
         telemetry.update();
+    }
+
+    @Override
+    public void reset() {
+        if (robotDrive != null) {
+            robotDrive.stop();
+        }
+        super.reset();
     }
 
     private static double loopFrequencyHz(double dt) {

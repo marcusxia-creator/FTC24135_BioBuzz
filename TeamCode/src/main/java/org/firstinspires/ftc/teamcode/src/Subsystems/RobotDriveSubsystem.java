@@ -12,30 +12,36 @@ import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 import org.firstinspires.ftc.robotcore.external.navigation.*;
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.src.UniversalTools.JoystickDriveProcessor;
+import org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.RobotHardware;
 
 @Config
 public class RobotDriveSubsystem extends SubsystemBase {
-    double lastForward;
-    double lastStrafe;
-    double lastTurn;
-    private RobotHardware robot;
+    private final RobotHardware robot;
+    private final ElapsedTime driveTimer = new ElapsedTime();
+    private final JoystickDriveProcessor joystick = new JoystickDriveProcessor(
+            new JoystickDriveProcessor.JoystickResponseConfig(0.05, 2.0, 4.0, 8.0),
+            new JoystickDriveProcessor.JoystickResponseConfig(0.05, 1.0, 3.0, 8.0));
+    private boolean startWasPressed;
+    private final double[] motorAmps = new double[4];
+    private final double[] filteredAmps = new double[4];
+    private boolean currentValid;
+    private boolean currentFilterInitialized;
+    private double maxFilteredAmps;
+    private double powerScale = 1.0;
 
     ///DRIVE_N_TURN
     private Pose2D[] cells;
     private int selectedCell = 0;
 
     private final double SWITCH_MARGIN = 6.0; //inch
-    private final double STICK_DEADBAND = 0.05;
     public static double MANUAL_TURN_SCALE = 0.6;
     public static double HEADING_DEADBAND = 1.5;
     public static double KP_TURN = 0.02;
     public static double MAX_TURN_POWER = 0.62;
 
-    private double FLPower = 0;
-    private double FRPower = 0;
-    private double BLPower = 0;
-    private double BRPower = 0;
 
     private Pose2D robotResetPose;
     private boolean isFieldCentric;
@@ -80,16 +86,17 @@ public class RobotDriveSubsystem extends SubsystemBase {
             robot.odo.setPosition(robotResetPose);
         }
 
-        double lerp = 0.75;
+        double dt = Math.min(driveTimer.seconds(), 0.05);
+        driveTimer.reset();
+        JoystickDriveProcessor.Output input = joystick.update(forward, strafe, ps ? 0.0 : turn, dt);
+        forward = input.forward;
+        strafe = input.strafe;
+        turn = input.turn * MANUAL_TURN_SCALE;
 
-        if (Math.abs(forward) < STICK_DEADBAND) forward = 0.0;
-        if (Math.abs(strafe) < STICK_DEADBAND) strafe = 0.0;
-
-        ///Field Centric
-        if (start && debounceTimer.seconds() >= DEBOUNCE_THRESHOLD) {
-            debounceTimer.reset();
+        if (start && !startWasPressed) {
             isFieldCentric = !isFieldCentric;
         }
+        startWasPressed = start;
 
         if (isFieldCentric) {
             double botHeadingRad = -botCurrentPose2D.getHeading(AngleUnit.RADIANS);
@@ -117,47 +124,88 @@ public class RobotDriveSubsystem extends SubsystemBase {
         );
 
         if (ps) {
-            lastForward = forward;
-            lastStrafe = strafe;
+            turn = Math.abs(error) < HEADING_DEADBAND
+                    ? 0.0 : Range.clip(-KP_TURN * error, -MAX_TURN_POWER, MAX_TURN_POWER);
+        }
 
-            if (Math.abs(error) < HEADING_DEADBAND) {
-                turn = 0;
+        double frontLeft = forward + strafe + turn;
+        double frontRight = forward - strafe - turn;
+        double backLeft = forward - strafe + turn;
+        double backRight = forward + strafe - turn;
+        double max = Math.max(Math.abs(frontLeft), Math.max(Math.abs(frontRight),
+                Math.max(Math.abs(backLeft), Math.abs(backRight))));
+
+        updateCurrentLimit(dt);
+        double scale = powerScale / Math.max(1.0, max);
+        writeMotorPowers(frontLeft * scale, frontRight * scale, backLeft * scale, backRight * scale);
+    }
+
+    private void updateCurrentLimit(double dt) {
+
+        motorAmps[0] = robot.frontLeftMotor.getCurrent(CurrentUnit.AMPS);
+        motorAmps[1] = robot.frontRightMotor.getCurrent(CurrentUnit.AMPS);
+        motorAmps[2] = robot.backLeftMotor.getCurrent(CurrentUnit.AMPS);
+        motorAmps[3] = robot.backRightMotor.getCurrent(CurrentUnit.AMPS);
+
+        currentValid = true;
+        for (double amps : motorAmps) {
+            currentValid &= Double.isFinite(amps) && amps >= 0.0;
+        }
+
+        if (currentValid) {
+            double filterSeconds = RobotActionConfig.DRIVE_CURRENT_FILTER_SECONDS;
+            double alpha = 1.0;
+            if (currentFilterInitialized && filterSeconds > 0.0) {
+                alpha = -Math.expm1(-dt / filterSeconds);
             }
-            else {
-                turn = Range.clip(-KP_TURN * error, -MAX_TURN_POWER, MAX_TURN_POWER);
+
+            maxFilteredAmps = 0.0;
+            for (int i = 0; i < motorAmps.length; i++) {
+                filteredAmps[i] += alpha * (motorAmps[i] - filteredAmps[i]);
+                maxFilteredAmps = Math.max(maxFilteredAmps, filteredAmps[i]);
             }
-            lastTurn = turn;
-
-            FLPower = forward + strafe + turn;
-            FRPower = forward - strafe - turn;
-            BLPower = forward - strafe + turn;
-            BRPower = forward + strafe - turn;
-        }
-        else {
-            lastForward = lastForward + lerp*(forward - lastForward);
-            lastStrafe = lastStrafe + lerp * (strafe - lastStrafe);
-            lastTurn = lastTurn + lerp * (turn * MANUAL_TURN_SCALE - lastTurn);
-
-            FLPower = lastForward + lastStrafe + lastTurn;
-            FRPower = lastForward - lastStrafe - lastTurn;
-            BLPower = lastForward - lastStrafe + lastTurn;
-            BRPower = lastForward + lastStrafe - lastTurn;
+            currentFilterInitialized = true;
         }
 
-        double max = Math.max(Math.abs(FLPower), Math.max(Math.abs(FRPower),
-                Math.max(Math.abs(BLPower), Math.abs(BRPower))));
-
-        if (max > 1.0) {
-            FLPower /= max;
-            FRPower /= max;
-            BLPower /= max;
-            BRPower /= max;
+        if (!RobotActionConfig.DRIVE_CURRENT_LIMIT_ENABLED) {
+            powerScale = 1.0;
+        } else if (currentValid) {
+            if (maxFilteredAmps > RobotActionConfig.DRIVE_CURRENT_REDUCE_AMPS) {
+                powerScale -= Math.max(0.0, RobotActionConfig.DRIVE_SCALE_REDUCE_PER_SECOND) * dt;
+            } else if (maxFilteredAmps < RobotActionConfig.DRIVE_CURRENT_RECOVER_AMPS) {
+                powerScale += Math.max(0.0, RobotActionConfig.DRIVE_SCALE_RECOVER_PER_SECOND) * dt;
+            }
+            powerScale = Range.clip(powerScale, 0.0, 1.0);
         }
+    }
 
-        robot.frontLeftMotor.setPower(FLPower);
-        robot.frontRightMotor.setPower(FRPower);
-        robot.backLeftMotor.setPower(BLPower);
-        robot.backRightMotor.setPower(BRPower);
+    public void addCurrentTelemetry(Telemetry telemetry) {
+        telemetry.addData("Drive amps (FL / FR / BL / BR)", "%.2f / %.2f / %.2f / %.2f",
+                motorAmps[0], motorAmps[1], motorAmps[2], motorAmps[3]);
+        if (currentValid) {
+            telemetry.addData("Drive peak filtered amps", "%.2f", maxFilteredAmps);
+        } else {
+            telemetry.addData("Drive current", "No valid sample");
+        }
+        telemetry.addData("Drive power scale", "%.2f (%s)", powerScale,
+                RobotActionConfig.DRIVE_CURRENT_LIMIT_ENABLED ? "limiter on" : "logging only");
+    }
+
+    public void stop() {
+        writeMotorPowers(0.0, 0.0, 0.0, 0.0);
+        powerScale = 1.0;
+        currentValid = false;
+        currentFilterInitialized = false;
+        joystick.reset();
+        driveTimer.reset();
+    }
+
+    private void writeMotorPowers(double frontLeft, double frontRight,
+                                  double backLeft, double backRight) {
+        robot.frontLeftMotor.setPower(frontLeft);
+        robot.frontRightMotor.setPower(frontRight);
+        robot.backLeftMotor.setPower(backLeft);
+        robot.backRightMotor.setPower(backRight);
     }
 
     private int chooseCell(double x, double y, int current) {

@@ -61,6 +61,13 @@ public class RobotActionConfig {
     // Robot drive subsystem
     public static double driveLerp                   = 0.35;
 
+    public static boolean DRIVE_CURRENT_LIMIT_ENABLED = false;
+    public static double DRIVE_CURRENT_FILTER_SECONDS = 0.10;
+    public static double DRIVE_CURRENT_REDUCE_AMPS = 4.0;
+    public static double DRIVE_CURRENT_RECOVER_AMPS = 3.5;
+    public static double DRIVE_SCALE_REDUCE_PER_SECOND = 2.0;
+    public static double DRIVE_SCALE_RECOVER_PER_SECOND = 0.5;
+
     // IceWaddler drive train subsystem
     public static double k_v                         = 9.0;
     public static double k_vAng                      = 2.0;

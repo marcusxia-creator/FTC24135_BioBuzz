@@ -28,6 +28,11 @@ public class RobotDriveCommand extends CommandBase {
         addRequirements(robotDrive);
     }
     @Override
+    public void end(boolean interrupted) {
+        robotDrive.stop();
+    }
+
+    @Override
     public void execute() {
         robotDrive.mecanumDrive(
                 forward.getAsDouble(),

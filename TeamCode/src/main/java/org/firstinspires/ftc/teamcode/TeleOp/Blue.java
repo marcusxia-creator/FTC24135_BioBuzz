@@ -91,6 +91,7 @@ public class Blue extends CommandOpMode {
         telemetry.addData("Loop Frequency Hz", "%.1f", loopFrequencyHz(dt));
         telemetry.addData("Run time timer type shi", getRuntime());
         telemetry.addData("Pose2D", robotDrive.getCurrentPose2D());
+        robotDrive.addCurrentTelemetry(telemetry);
         telemetry.addData("Intake Target Power", "%.1f", intake.getIntakeMotorPower());
         telemetry.addData("Intake Active Power", "%.2f", robot.intakeMotor.getPower());
         telemetry.addData("Intake velocity", intake.getSampledIntakeTicksPerSecond());
@@ -112,6 +113,14 @@ public class Blue extends CommandOpMode {
     ///helper method to select the axis from either gamepad1 or gamepad2, prioritizing gamepad1 if it has a non-zero input.
     private static double selectAxis(double primary, double secondary) {
         return Math.abs(primary) > 0.05 ? primary : secondary;
+    }
+
+    @Override
+    public void reset() {
+        if (robotDrive != null) {
+            robotDrive.stop();
+        }
+        super.reset();
     }
 
     private static double loopFrequencyHz(double dt) {
