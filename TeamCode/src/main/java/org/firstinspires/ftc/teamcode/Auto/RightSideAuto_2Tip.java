@@ -105,7 +105,7 @@ public class RightSideAuto_2Tip extends ScheduledOpMode {
                 new ActionParallel(FIRST,
                         new Delay(intakeTime),intake.new flowerIntakeAction(),transfer.new IntakeTransferAction(),
                         new ActionSeries(
-                                new ActionParallel(FIRST,new Delay(intakeShakeTime),waddler.new MotionAction(new holdPos(new String[]{}))),
+                                new Delay(intakeShakeTime),
                                 waddler.new MotionAction(new Line(new PathingPoint(flower1Shake),new linearMP(),new linearHP(),new String[]{})),
                                 waddler.new MotionAction(new Line(new PathingPoint(flower1),new linearMP(),new linearHP(),new String[]{})),
                                 waddler.new MotionAction(new holdPos(new String[]{}))
@@ -137,9 +137,9 @@ public class RightSideAuto_2Tip extends ScheduledOpMode {
                         waddler.new MotionAction(new Line(new PathingPoint(flower2), new maxSpeedMP(flower2ApproachSpeed), new linearHP(), new String[]{})),
                         intake.new flowerIntakeAction(),transfer.new IntakeTransferAction()),
                 new ActionParallel(FIRST,
-                        new Delay(intakeTime),intake.new flowerIntakeAction(),
+                        new Delay(intakeTime),intake.new flowerIntakeAction(),transfer.new IntakeTransferAction(),
                         new ActionSeries(
-                                new ActionParallel(FIRST,new Delay(intakeShakeTime),waddler.new MotionAction(new holdPos(new String[]{}))),
+                                new Delay(intakeShakeTime),
                                 waddler.new MotionAction(new Line(new PathingPoint(flower2Shake),new linearMP(),new linearHP(),new String[]{})),
                                 waddler.new MotionAction(new Line(new PathingPoint(flower2),new linearMP(),new linearHP(),new String[]{})),
                                 waddler.new MotionAction(new holdPos(new String[]{}))

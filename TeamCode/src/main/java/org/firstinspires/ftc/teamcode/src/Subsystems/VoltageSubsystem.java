@@ -43,6 +43,7 @@ public class VoltageSubsystem extends SubsystemBase {
 
     public double getCompensationFactor() {
         double factor = REF_VOLTAGE / filteredVoltage;
-        return Double.isFinite(factor) && factor > 0.0 ? factor : 1.0;
+        //return Double.isFinite(factor) && factor > 0.0 ? factor : 1.0;
+        return 1;
     }
 }
