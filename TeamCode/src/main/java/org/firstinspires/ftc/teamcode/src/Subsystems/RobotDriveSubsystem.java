@@ -72,6 +72,7 @@ public class RobotDriveSubsystem extends SubsystemBase {
     @Override
     public void periodic() {
         robot.odo.update();
+        limelight.run();
     }
 
     public void mecanumDrive (double forward, double strafe, double turn, boolean ps, boolean start, boolean back){
@@ -113,10 +114,17 @@ public class RobotDriveSubsystem extends SubsystemBase {
 
         Pose2D targetCell = cells[selectedCell];
 
-        double error = wrapDegrees(
-                getTargetHeading(botCurrentPose2D.getX(DistanceUnit.INCH), botCurrentPose2D.getY(DistanceUnit.INCH), targetCell)
-                        - botCurrentPose2D.getHeading(AngleUnit.DEGREES)
-        );
+        double error;
+
+        if (limelight.isCenterValid()) {
+            error = limelight.getTxToCenter();
+        }
+        else {
+            error = wrapDegrees(
+                    getTargetHeading(botCurrentPose2D.getX(DistanceUnit.INCH), botCurrentPose2D.getY(DistanceUnit.INCH), targetCell)
+                            - botCurrentPose2D.getHeading(AngleUnit.DEGREES)
+            );
+        }
 
         if (ps) {
             lastForward = forward;
