@@ -79,6 +79,11 @@ public class Chase implements Movement {
     }
 
     @Override
+    public Scalar getEstimatedRuntime() {
+        return null;
+    }
+
+    @Override
     public String[] getTags() {
         return tags;
     }

@@ -21,4 +21,6 @@ public interface Movement {
     String[] getTags();
 
     boolean finished();
+
+    Scalar getEstimatedRuntime();
 }

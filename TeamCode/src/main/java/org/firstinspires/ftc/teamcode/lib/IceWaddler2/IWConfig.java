@@ -38,4 +38,9 @@ public class IWConfig {
 
     // Angular position parameter defaults
     public static Scalar angThreshold    = new Scalar(2, deg); // The angular distance from the end point at which the action indicates completion, used for non-distance driven movements
+
+    //Fault Detection Parameters
+    public static double timeoutFactor=1.5;
+    public static Scalar allowedStallTime=new Scalar(0.5,s);
+    public static Scalar stallThreshold=new Scalar(0.1,metersPerSecond);
 }

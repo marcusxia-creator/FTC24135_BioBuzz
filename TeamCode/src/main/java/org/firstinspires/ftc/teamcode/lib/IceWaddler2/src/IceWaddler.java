@@ -34,7 +34,10 @@ public class IceWaddler {
     public PathingPoint targetPathingPoint; //Used to transfer information while transitioning between pathing segments
     // Note: All situation objects should be field centric
 
-    public boolean fieldCentric;
+    boolean fieldCentric;
+
+    boolean fault;
+    Scalar stallTime;
 
     // Storage variables for action querying
     Movement currentAction;
@@ -118,10 +121,37 @@ public class IceWaddler {
         }
     }
 
+    public void updateFaults(){
+        if(targetSituation.getVelocity().mag().greaterThan(stallThreshold)&&currentSituation.getVelocity().mag().lessThan(stallThreshold)){
+            stallTime=stallTime.add(tickTime);
+        }
+        else{
+            if(stallTime.greaterThan(tickTime)){
+                stallTime=stallTime.sub(tickTime);
+            }
+            else{
+                stallTime=new Scalar(0,s);
+            }
+        }
+        if(stallTime.greaterThan(allowedStallTime)){
+            fault=true;
+        }
+    }
+
+    public void resetFaults(){
+        stallTime=new Scalar(0,s);
+        fault=false;
+    }
+
+    public boolean checkFault(){
+        return fault;
+    }
+
     ///Runs updates on odo and ticktime. Needs to be run every loop, preferably before any other methods
     public void update(){
         updateTimer();
         updateOdo();
+        updateFaults();
     }
 
     public void setFieldCentric(boolean fieldCentric){
@@ -331,6 +361,8 @@ public class IceWaddler {
 
     public class MotionAction implements Action{
         Movement movement;
+        ElapsedTime actionTimer;
+        Scalar estimatedTime;
 
         public MotionAction(Movement movement){
             this.movement=movement;
@@ -342,6 +374,10 @@ public class IceWaddler {
             targetSituation.setPosition(targetPathingPoint.getPosition());
             targetPathingPoint=movement.getTargetPoint();
             currentAction=movement;
+            estimatedTime=movement.getEstimatedRuntime();
+            actionTimer.reset();
+            resetFaults();
+
             movement.loop(currentSituation,tickTime);
         }
 
@@ -362,7 +398,8 @@ public class IceWaddler {
 
         @Override
         public boolean finished() {
-            return movement.finished();
+            return movement.finished() &&
+                    actionTimer.seconds()<=estimatedTime.multiply(timeoutFactor).getValue(s);
         }
     }
 

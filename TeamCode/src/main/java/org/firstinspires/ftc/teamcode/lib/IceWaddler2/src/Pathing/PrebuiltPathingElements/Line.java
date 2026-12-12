@@ -90,6 +90,11 @@ public class Line implements Movement {
     }
 
     @Override
+    public Scalar getEstimatedRuntime() {
+        return totalDistance.div(motionProfile.getVel(0.5));
+    }
+
+    @Override
     public String[] getTags(){
         return tags;
     }
