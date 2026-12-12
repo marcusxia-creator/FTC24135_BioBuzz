@@ -55,7 +55,8 @@ public class IntakeCommand extends CommandBase {
                 intakeSubsystem.runRollersPollen();
                 break;
         }
-        transferSubsystem.intakeTransfer();
+        transferSubsystem.setTransferTargetRPM(RobotActionConfig.intakeTransferRPM);
+        transferSubsystem.runTransfer();
     }
 
     @Override

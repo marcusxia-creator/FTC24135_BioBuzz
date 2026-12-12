@@ -34,27 +34,28 @@ public class RobotActionConfig {
     // Transfer subsystem
     public static double transferGearRatio          = 1.0;
     public static double transferTicksPerRev        = 28.0;
-    public static double transferMaxRPM             = 1150 * 0.85; ///This is placeholder, value need to be determined
+    public static double transferMaxRPM             = 1150; ///This is placeholder, value need to be determined
     public static double transferIntakePower        = 0.5;
-    public static double transferKp                 = 0.13;
+    public static double transferKp                 = 0.01; ///0.13
     public static double transferKi                 = 0.0; ///0.000033
-    public static double transferKd                 = 0.010;
-    public static double transferKf                 = 1.0;///0.96
-    public static double transferTargetRPM          = 500.0;
+    public static double transferKd                 = 0.0025; ///0.010
+    public static double transferKf                 = 0.32;///0.96
+    public static double transferTargetRPM          = 1000.0;
     // Transfer RPM threshold for full/jammed detection.
 
     // Shooter subsystem
     public static double shooterSpoolUpTimeSeconds = 0.75;
     public static double shooterLimiterRetractTimeSeconds = 1.75;
-    public static double shooterReadyMinimumTargetFraction = 0.93; ///0.94
+    public static int  shooterReadyDifferenceRPM = 120; ///0.94
+    public static int  transferReadyDifferenceRPM = 20;
     public static double shooterReadyStabilityWindowSeconds = 0.30;
     public static double shooterGearRatio            = 1; //30 to 40
     public static double shooterTicksPerRev          = 28.0;
-    public static double rightShooterKp              = 0.04;
-    public static double rightShooterKi              = 0.05; ///0.000033
+    public static double rightShooterKp              = 0.8;
+    public static double rightShooterKi              = 0.0; ///0.000033, 0.05
     public static double rightShooterKd              = 0.0;
-    public static double rightShooterKf              = 1.05;
-    public static double shooterTargetVelocityRPM    = 3480.0;
+    public static double rightShooterKf              = 1.12;
+    public static double shooterTargetVelocityRPM    = 3000; //3480.0
     public static double maxVelocityRPM              = 5200.0;
     public static double REF_VOLTAGE                 = 12.9;
 

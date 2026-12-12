@@ -102,12 +102,12 @@ public class RobotHardware {
 
         transferMotor = hardwareMap.get(DcMotorEx.class, "Transfer_Motor");
         transferMotor.setZeroPowerBehavior(ZeroPowerBehavior.BRAKE);
-        transferMotor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+        transferMotor.setMode(RunMode.RUN_WITHOUT_ENCODER);
 
         ///Shooter
         rightShooterMotor = hardwareMap.get(DcMotorEx.class, "Right_Shooter_Motor");
 
-        rightShooterMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        rightShooterMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         ///Servos
         pollenLimitingServo = hardwareMap.get(Servo.class, "Limit_Servo");

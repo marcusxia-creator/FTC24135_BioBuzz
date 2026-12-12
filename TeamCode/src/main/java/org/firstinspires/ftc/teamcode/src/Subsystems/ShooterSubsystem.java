@@ -156,7 +156,8 @@ public class  ShooterSubsystem extends SubsystemBase {
         double targetRPM = shooterTargetVelocityRPM;
         return  shooterOn
                 && targetRPM > 0.0
-                && rightMotor_rpmMeasured >= targetRPM * shooterReadyMinimumTargetFraction;
+                && rightMotor_rpmMeasured >= targetRPM - shooterReadyDifferenceRPM
+                && rightMotor_rpmMeasured <= targetRPM + shooterReadyDifferenceRPM;
     }
 
     public int getShooterEncoderPosition() {

@@ -18,8 +18,6 @@ public class TransferSubsystem extends SubsystemBase {
     private final VoltageSubsystem voltageSubsystem;
     private final PIDFController transferPIDF =
             new PIDFController(transferKp, transferKi, transferKd, transferKf);
-
-    private final double TICK_PER_REV = 145.1;
     public TransferSubsystem(RobotHardware robot) {
         this.robot = robot;
         this.voltageSubsystem = robot.voltageSubsystem;
@@ -82,7 +80,7 @@ public class TransferSubsystem extends SubsystemBase {
 
     public void intakeTransfer() {
         transferRunning = true;
-        double targetVelocityTickPerSecond = (transferTargetRPM * TICK_PER_REV) / 60.0;
+        double targetVelocityTickPerSecond = (transferTargetRPM * transferTicksPerRev) / 60.0;
         robot.transferMotor.setVelocity(targetVelocityTickPerSecond);
     }
 
@@ -118,7 +116,8 @@ public class TransferSubsystem extends SubsystemBase {
         double targetTransferRPM = transferTargetRPM;
         return transferRunning
                 && targetTransferRPM > 0.0
-                && getTransferRPM() >= targetTransferRPM * shooterReadyMinimumTargetFraction;
+                && getTransferRPM() >= targetTransferRPM - transferReadyDifferenceRPM
+                && getTransferRPM() <= targetTransferRPM + transferReadyDifferenceRPM;
     }
 
     private void updatePids() {

@@ -103,6 +103,7 @@ public class Red extends CommandOpMode {
         telemetry.addData("Shooter Ready", shooter.isFlywheelReady());
         telemetry.addData("Transfer Running", transfer.isTransferRunning());
         telemetry.addData("Transfer At Speed", transfer.isTransferReady());
+        telemetry.addData("transfer target tick per second", transfer.getSampledTransferTicksPerSecond());
         telemetry.addData("Right Flywheel RPM", actualShooterRPM);
         telemetry.addData("Right Flywheel TPS", actualShooterTicksPerSecond);
         telemetry.addData("Shooter power", robot.rightShooterMotor.getPower());
