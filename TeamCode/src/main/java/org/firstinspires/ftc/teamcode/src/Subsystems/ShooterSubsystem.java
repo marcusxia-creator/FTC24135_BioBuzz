@@ -18,7 +18,7 @@ public class  ShooterSubsystem extends SubsystemBase {
     private double shooterTargetRPM = Double.NaN;
     private boolean flywheelControlValid = true;
     private final VoltageSubsystem voltageSubsystem;
-    private final PIDFController rightShooterPIDF = new PIDFController(rightShooterKp, rightShooterKi, rightShooterKd, 0);
+    private final PIDFController rightShooterPIDF = new PIDFController(rightShooterKp, rightShooterKi, rightShooterKd, 0.0);
 
     public ShooterSubsystem(RobotHardware robot) {
         this.robot = robot;
@@ -89,7 +89,7 @@ public class  ShooterSubsystem extends SubsystemBase {
         double rightOutput = rightShooterPIDF.calculate(rightCurrentNorm, rightTargetNorm);
         double feedforward = rightShooterKf * rightTargetNorm;
 
-        double power = (rightOutput + feedforward) * voltageSubsystem.getCompensationFactor();
+        double power = (rightOutput + feedforward);// * voltageSubsystem.getCompensationFactor();
         if (!Double.isFinite(power)) {
             stopFlywheelForInvalidControl();
             return;

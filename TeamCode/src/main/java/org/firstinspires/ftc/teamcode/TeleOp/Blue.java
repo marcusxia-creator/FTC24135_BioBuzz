@@ -15,7 +15,6 @@ import org.firstinspires.ftc.teamcode.src.Subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.RobotDriveSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.TransferSubsystem;
-import org.firstinspires.ftc.teamcode.src.Subsystems.VoltageSubsystem;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.RobotHardware;
 
@@ -91,25 +90,26 @@ public class Blue extends CommandOpMode {
         actualShooterRPM = Math.abs(ShooterSubsystem.ticksPerSecondToRPM(actualShooterTicksPerSecond));
         telemetry.addData("Loop Frequency Hz", "%.1f", loopFrequencyHz(dt));
         telemetry.addData("Run time timer type shi", getRuntime());
-        telemetry.addData("Pose2D", robotDrive.getCurrentPose2D());
+        //telemetry.addData("Pose2D", "%.1f",robotDrive.getCurrentPose2D());
+
         telemetry.addData("Intake Target Power", "%.1f", intake.getIntakeMotorPower());
         telemetry.addData("Intake Active Power", "%.2f", robot.intakeMotor.getPower());
         telemetry.addData("Intake velocity", intake.getSampledIntakeTicksPerSecond());
         telemetry.addData("Intake RPM", "%.1f", intake.getIntakeRPM());
-        telemetry.addData("transfer current RPM", transfer.getTransferRPM());
-        telemetry.addData("transfer target RPM", RobotActionConfig.transferTargetRPM);
-        telemetry.addData("transfer target tick per second", transfer.getSampledTransferTicksPerSecond());
         telemetry.addLine("--- SHOOTER TELEMETRY ---");
-        telemetry.addData("& of Target", (shooter.getShooterRPM()/targetShooterRPM)*100);
         telemetry.addData("Shooter Target RPM", "%.1f", targetShooterRPM);
         telemetry.addData("Shooter Current RPM", "%.1f", currentShooterRPM);
         telemetry.addData("Shooter On", shooter.isShooterOn());
         telemetry.addData("Shooter Ready", shooter.isFlywheelReady());
-        telemetry.addData("Transfer Running", transfer.isTransferRunning());
-        telemetry.addData("Transfer At Speed", transfer.isTransferReady());
+        telemetry.addData("transfer target tick per second", transfer.getSampledTransferTicksPerSecond());
         telemetry.addData("Right Flywheel RPM", actualShooterRPM);
         telemetry.addData("Right Flywheel TPS", actualShooterTicksPerSecond);
         telemetry.addData("Shooter power", robot.rightShooterMotor.getPower());
+        telemetry.addLine("---TRANSFER TELEMETRY---");
+        telemetry.addData("Transfer At Speed", transfer.isTransferReady());
+        telemetry.addData("Transfer Running", transfer.isTransferRunning());
+        telemetry.addData("Transfer Target RPM", transfer.getTransferTargetRPM());
+        telemetry.addData("Transfer Current RPM", transfer.getTransferCurrentRPM());
         telemetry.addData("Shooter Encoder Position", shooter.getShooterEncoderPosition());
         telemetry.update();
     }

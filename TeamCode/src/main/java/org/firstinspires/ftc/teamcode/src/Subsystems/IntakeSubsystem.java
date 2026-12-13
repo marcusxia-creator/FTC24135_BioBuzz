@@ -16,8 +16,6 @@ public class IntakeSubsystem extends SubsystemBase {
     private double appliedIntakePower = Double.NaN;
     private final ElapsedTime intakeRunTimer = new ElapsedTime();
 
-    private final double FEEDER_TICK_PER_REV = 145.1;
-
     public IntakeSubsystem(RobotHardware robot) {
         this.robot = robot;
     }
@@ -117,14 +115,14 @@ public class IntakeSubsystem extends SubsystemBase {
          */
     }
 
-    private void setFeederRPM(double targetRPM) {
+    private void setIntakeFeederRPM(double targetRPM) {
         collectingForward = false;
 
-        int intakeTicksPerSecond = (int) (targetRPM * FEEDER_TICK_PER_REV / 60.0);
+        int intakeTicksPerSecond = (int) (targetRPM * intakeTicksPerRev / 60.0);
         robot.intakeMotor.setVelocity(intakeTicksPerSecond);
     }
     public void runFeederIntakeAtTargetRPM() {
-        setFeederRPM(intakeTransferRPM);
+        setIntakeFeederRPM(intakeTransferRPM);
     }
 
     private void startForwardIntake(double power) {
