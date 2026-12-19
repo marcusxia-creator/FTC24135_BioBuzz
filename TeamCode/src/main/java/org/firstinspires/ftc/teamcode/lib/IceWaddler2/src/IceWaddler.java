@@ -74,6 +74,8 @@ public class IceWaddler {
 
         targetSituation=new Situation(Acceleration.zero,Velocity.zero,currentSituation.getPosition());
         lastTargetSituation=new Situation(Acceleration.zero,Velocity.zero,currentSituation.getPosition());
+
+        resetFaults();
     }
 
     public void resetOdo(Position resetPos){
@@ -375,7 +377,8 @@ public class IceWaddler {
             targetPathingPoint=movement.getTargetPoint();
             currentAction=movement;
             estimatedTime=movement.getEstimatedRuntime();
-            actionTimer.reset();
+            actionTimer=new ElapsedTime();
+
             resetFaults();
 
             movement.loop(currentSituation,tickTime);
@@ -398,8 +401,8 @@ public class IceWaddler {
 
         @Override
         public boolean finished() {
-            return movement.finished() &&
-                    actionTimer.seconds()<=estimatedTime.multiply(timeoutFactor).getValue(s);
+            return movement.finished() ||
+                    estimatedTime!=null?(actionTimer.seconds()>=estimatedTime.multiply(timeoutFactor).getValue(s)):false;
         }
     }
 
