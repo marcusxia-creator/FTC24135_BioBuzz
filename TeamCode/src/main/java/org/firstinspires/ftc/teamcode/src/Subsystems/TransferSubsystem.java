@@ -17,7 +17,8 @@ public class TransferSubsystem extends SubsystemBase {
     private double sampledTransferTicksPerSecond;
     private final VoltageSubsystem voltageSubsystem;
     private final PIDFController transferPIDF =
-            new PIDFController(transferKp, transferKi, transferKd, transferKf);
+            new PIDFController(transferKp, transferKi, transferKd, 0.0);
+
     public TransferSubsystem(RobotHardware robot) {
         this.robot = robot;
         this.voltageSubsystem = robot.voltageSubsystem;
@@ -39,9 +40,13 @@ public class TransferSubsystem extends SubsystemBase {
 
         transferRunning = true;
         double targetNorm = transferTargetRPM / transferMaxRPM;
-        double currentNorm = getTransferRPM() / transferMaxRPM;
-        updatePids();
+        double currentNorm = getTransferCurrentRPM() / transferMaxRPM;
+        ///updatePids(); disable pid update for teleOp transfer control
+        ///TODO: Slyvan needs to let TeleOp team know if it's needed or not
         double output = transferPIDF.calculate(currentNorm, targetNorm);
+        double feedForward = transferKf * targetNorm;
+        double power = output + feedForward;
+
         if (!Double.isFinite(output)) {
             transferPIDF.reset();
             robot.transferMotor.setPower(0.0);
@@ -49,7 +54,7 @@ public class TransferSubsystem extends SubsystemBase {
             return false;
         }
 
-        robot.transferMotor.setPower(Range.clip(output, 0.0, 1.0));
+        robot.transferMotor.setPower(Range.clip(power, 0.0, 1.0));
         return true;
     }
 
@@ -63,10 +68,10 @@ public class TransferSubsystem extends SubsystemBase {
 
         transferRunning = true;
         double targetNorm = transferTargetRPM / transferMaxRPM;
-        double currentNorm = getTransferRPM() / transferMaxRPM;
-        updatePids();
+        double currentNorm = getTransferCurrentRPM() / transferMaxRPM;
+        ///updatePids();
         double output = transferPIDF.calculate(currentNorm, targetNorm);
-        double power = output * voltageSubsystem.getCompensationFactor();
+        double power = output;// * voltageSubsystem.getCompensationFactor();
         if (!Double.isFinite(power)) {
             transferPIDF.reset();
             robot.transferMotor.setPower(0.0);
@@ -79,6 +84,7 @@ public class TransferSubsystem extends SubsystemBase {
     }
 
     public void intakeTransfer() {
+        ///need to be modified because transfer motor is running without encoder
         transferRunning = true;
         double targetVelocityTickPerSecond = (transferTargetRPM * transferTicksPerRev) / 60.0;
         robot.transferMotor.setVelocity(targetVelocityTickPerSecond);
@@ -99,7 +105,7 @@ public class TransferSubsystem extends SubsystemBase {
         return transferTargetRPM;
     }
 
-    public double getTransferRPM() {
+    public double getTransferCurrentRPM() {
         double motorRPM = sampledTransferTicksPerSecond * 60.0 / transferTicksPerRev;
         return Math.abs(motorRPM * transferGearRatio);
     }
@@ -116,8 +122,8 @@ public class TransferSubsystem extends SubsystemBase {
         double targetTransferRPM = transferTargetRPM;
         return transferRunning
                 && targetTransferRPM > 0.0
-                && getTransferRPM() >= targetTransferRPM - transferReadyDifferenceRPM
-                && getTransferRPM() <= targetTransferRPM + transferReadyDifferenceRPM;
+                && getTransferCurrentRPM() >= targetTransferRPM - transferReadyDifferenceRPM
+                && getTransferCurrentRPM() <= targetTransferRPM + transferReadyDifferenceRPM;
     }
 
     private void updatePids() {

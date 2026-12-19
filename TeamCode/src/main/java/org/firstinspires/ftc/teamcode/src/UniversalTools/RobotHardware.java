@@ -106,7 +106,6 @@ public class RobotHardware {
 
         ///Shooter
         rightShooterMotor = hardwareMap.get(DcMotorEx.class, "Right_Shooter_Motor");
-
         rightShooterMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         ///Servos
