@@ -5,6 +5,7 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 
 import org.firstinspires.ftc.teamcode.lib.CommandBase.Action;
+import org.firstinspires.ftc.teamcode.src.UniversalTools.PowerCalc;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.RobotHardware;
 
 import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.*;
@@ -12,6 +13,7 @@ import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfi
 public class  ShooterSubsystem extends SubsystemBase {
     private boolean shooterOn = false;
     private RobotHardware robot;
+    private PowerCalc powerCalc;
     private double rightMotor_ticksPerSecond;
     private double rightMotor_rpmMeasured = Double.NaN;
     private double sampledVoltage = Double.NaN;
@@ -20,9 +22,10 @@ public class  ShooterSubsystem extends SubsystemBase {
     private final VoltageSubsystem voltageSubsystem;
     private final PIDFController rightShooterPIDF = new PIDFController(rightShooterKp, rightShooterKi, rightShooterKd, 0.0);
 
-    public ShooterSubsystem(RobotHardware robot) {
+    public ShooterSubsystem(RobotHardware robot, PowerCalc powerCalc) {
         this.robot = robot;
         this.voltageSubsystem = robot.voltageSubsystem;
+        this.powerCalc = powerCalc;
     }
 
     @Override
@@ -51,8 +54,13 @@ public class  ShooterSubsystem extends SubsystemBase {
         return (ticksPerSecond * 60.0) / shooterTicksPerRev;
     }
 
-    public void runFlywheel() {
-        runFlywheel(shooterTargetVelocityRPM);
+    private void runFlywheel() {
+        runFlywheel(autoShooterTargetRPM);
+    }
+
+    public boolean runDynamicFlywheel() {
+        shooterTargetRPM = powerCalc.getRPM(robot.odo.getPosition());
+        return runFlywheel(shooterTargetRPM);
     }
 
     public boolean runFlywheel(double targetRPM) {
@@ -118,18 +126,20 @@ public class  ShooterSubsystem extends SubsystemBase {
     }
 
     public void increaseTargetRPM() {
-        shooterTargetVelocityRPM += 50.0;
+        ///shooterTargetVelocityRPM += 50.0;
     }
 
     public void decreaseTargetRPM() {
-        shooterTargetVelocityRPM = Math.max(0.0, shooterTargetVelocityRPM - 50.0);
+        ///shooterTargetVelocityRPM = Math.max(0.0, shooterTargetVelocityRPM - 50.0);
     }
 
     ///Setter
+    /**
     public double setShooterRPM(double rpm) {
         shooterTargetVelocityRPM = rpm;
         return rpm;
     }
+     */
     ///
     /// Getter
     public double getShooterRPM() {
@@ -148,12 +158,12 @@ public class  ShooterSubsystem extends SubsystemBase {
     }
 
     public double getTargetRPM() {
-        return shooterTargetVelocityRPM;
+        return powerCalc.getRPM(robot.odo.getPosition());
     }
 
     /** Reports ready as soon as the latest measured flywheel speed reaches its target threshold. */
     public boolean isFlywheelReady() {
-        double targetRPM = shooterTargetVelocityRPM;
+        double targetRPM = powerCalc.getRPM(robot.odo.getPosition());
         return  shooterOn
                 && targetRPM > 0.0
                 && rightMotor_rpmMeasured >= targetRPM - shooterReadyDifferenceRPM
@@ -171,9 +181,11 @@ public class  ShooterSubsystem extends SubsystemBase {
         robot.rightShooterMotor.setPower(0.1);
     }
 
+    /**
     public double getTargetTicksPerSecond() {
         return rpmToTicksPerSecond(shooterTargetVelocityRPM);
     }
+     */
 
     public double getCurrentShooterRPM() {
         return rightMotor_rpmMeasured;

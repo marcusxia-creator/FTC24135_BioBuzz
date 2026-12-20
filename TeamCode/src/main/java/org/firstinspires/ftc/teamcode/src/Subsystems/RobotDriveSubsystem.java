@@ -1,10 +1,8 @@
 package org.firstinspires.ftc.teamcode.src.Subsystems;
-import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.blueAllianceCell1;
-import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.blueAllianceCell2;
-import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.redAllianceCell1;
-import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.redAllianceCell2;
-import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.redAllianceRobotResetPose;
-import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.blueAllianceRobotResetPose;
+import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.resetPose;
+import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.cell1;
+import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.cell2;
+
 
 import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -47,22 +45,11 @@ public class RobotDriveSubsystem extends SubsystemBase {
 
     public RobotDriveSubsystem (RobotHardware robot, boolean isRedAlliance) {
         this.robot = robot;
-
-        if (isRedAlliance) {
-            this.cells = new Pose2D[] {
-                    redAllianceCell1,
-                    redAllianceCell2
-            };
-            this.robotResetPose = redAllianceRobotResetPose;
-        }
-        else {
-            this.cells = new Pose2D[] {
-                    blueAllianceCell1,
-                    blueAllianceCell2
-            };
-            this.robotResetPose = blueAllianceRobotResetPose;
-        }
-
+        this.cells = new Pose2D[] {
+                cell1,
+                cell2
+        };
+        this.robotResetPose = resetPose;
         this.selectedCell = 0;
     }
 

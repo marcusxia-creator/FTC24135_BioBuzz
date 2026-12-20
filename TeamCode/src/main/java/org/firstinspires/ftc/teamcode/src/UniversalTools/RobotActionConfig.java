@@ -55,9 +55,17 @@ public class RobotActionConfig {
     public static double rightShooterKi              = 0.0; ///0.000033, 0.05
     public static double rightShooterKd              = 0.2;
     public static double rightShooterKf              = 1.072; ///needs to checked before every comp
-    public static double shooterTargetVelocityRPM    = 3000; //3480.0
     public static double maxVelocityRPM              = 5200.0;
     public static double REF_VOLTAGE                 = 12.9;
+
+    public static int shooterRPM0    = 3000; //3000
+    public static int shooterRPM1    = 2950;
+    public static int shooterRPM2    = 3000;
+    public static int shooterRPM3    = 3050;
+    public static int shooterRPM4    = 3110;
+    public static int autoShooterTargetRPM = 3000;
+
+
 
     // Robot drive subsystem
     public static double driveLerp                   = 0.35;
@@ -74,12 +82,7 @@ public class RobotActionConfig {
 
 
     ///Pose Values
-    public static final Pose2D redAllianceCell1 = new Pose2D(DistanceUnit.INCH, -11, -16, AngleUnit.DEGREES, 0); ///Pose2D(DistanceUnit.INCH, 16, -12, AngleUnit.DEGREES, 0);
-    public static final Pose2D redAllianceCell2 = new Pose2D(DistanceUnit.INCH, -11, 16, AngleUnit.DEGREES, 0);
-    public static final Pose2D blueAllianceCell1 = new Pose2D(DistanceUnit.INCH, -11, -16, AngleUnit.DEGREES, 0);
-    public static final Pose2D blueAllianceCell2 = new Pose2D(DistanceUnit.INCH, -11, 16, AngleUnit.DEGREES, 0);
-
-    public static final Pose2D redAllianceRobotResetPose = new Pose2D(DistanceUnit.INCH, -66, -11.10937008, AngleUnit.DEGREES, 0); ///-63.747433622047
-    public static final Pose2D blueAllianceRobotResetPose = new Pose2D(DistanceUnit.INCH, -66, -11.10937008, AngleUnit.DEGREES, 0);
-
+    public static final Pose2D cell1 = new Pose2D(DistanceUnit.INCH, -11, -16, AngleUnit.DEGREES, 0); ///Pose2D(DistanceUnit.INCH, 16, -12, AngleUnit.DEGREES, 0);
+    public static final Pose2D cell2 = new Pose2D(DistanceUnit.INCH, -11, 16, AngleUnit.DEGREES, 0);
+    public static final Pose2D resetPose = new Pose2D(DistanceUnit.INCH, -66, -11.10937008, AngleUnit.DEGREES, 0); ///-63.747433622047
 }

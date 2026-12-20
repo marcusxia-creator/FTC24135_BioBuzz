@@ -9,12 +9,15 @@ import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.src.Commands.RobotDriveCommand;
 import org.firstinspires.ftc.teamcode.src.Subsystems.ControlSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.RobotDriveSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.TransferSubsystem;
+import org.firstinspires.ftc.teamcode.src.UniversalTools.PowerCalc;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.RobotHardware;
 
@@ -29,6 +32,7 @@ public class Blue extends CommandOpMode {
     private GamepadEx gamepad1Ex;
     private GamepadEx gamepad2Ex;
     private RobotHardware robot;
+    private PowerCalc powerCalc;
 
     public static double actualShooterRPM;
 
@@ -41,10 +45,12 @@ public class Blue extends CommandOpMode {
         robot = new RobotHardware(hardwareMap);
         robot.init();
 
+        powerCalc = new PowerCalc();
+
         robotDrive = new RobotDriveSubsystem(robot, isRedAlliance);
         intake = new IntakeSubsystem(robot);
         transfer = new TransferSubsystem(robot);
-        shooter = new ShooterSubsystem(robot);
+        shooter = new ShooterSubsystem(robot, powerCalc);
         controls = new ControlSubsystem();
 
         gamepad1Ex = new GamepadEx(gamepad1);
@@ -87,10 +93,17 @@ public class Blue extends CommandOpMode {
         double targetShooterRPM = shooter.getTargetRPM();
         double currentShooterRPM = shooter.getCurrentShooterRPM();
         double actualShooterTicksPerSecond = shooter.getShooterTicksPerSecond();
+
+        double xPos = robot.odo.getPosX(DistanceUnit.INCH);
+        double yPos = robot.odo.getPosY(DistanceUnit.INCH);
+        double heading = robot.odo.getHeading(AngleUnit.DEGREES);
+
         actualShooterRPM = Math.abs(ShooterSubsystem.ticksPerSecondToRPM(actualShooterTicksPerSecond));
         telemetry.addData("Loop Frequency Hz", "%.1f", loopFrequencyHz(dt));
         telemetry.addData("Run time timer type shi", getRuntime());
-        //telemetry.addData("Pose2D", "%.1f",robotDrive.getCurrentPose2D());
+        telemetry.addData("PoseX", "%.1f", xPos);
+        telemetry.addData("PoseY", "%.1f", yPos);
+        telemetry.addData("Heading", "%.1f", heading);
 
         telemetry.addData("Intake Target Power", "%.1f", intake.getIntakeMotorPower());
         telemetry.addData("Intake Active Power", "%.2f", robot.intakeMotor.getPower());
@@ -105,6 +118,7 @@ public class Blue extends CommandOpMode {
         telemetry.addData("Right Flywheel RPM", actualShooterRPM);
         telemetry.addData("Right Flywheel TPS", actualShooterTicksPerSecond);
         telemetry.addData("Shooter power", robot.rightShooterMotor.getPower());
+        telemetry.addData("Shooter zone", powerCalc.getZone());
         telemetry.addLine("---TRANSFER TELEMETRY---");
         telemetry.addData("Transfer At Speed", transfer.isTransferReady());
         telemetry.addData("Transfer Running", transfer.isTransferRunning());

@@ -19,6 +19,7 @@ import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfi
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
+import org.apache.commons.math3.analysis.function.Power;
 import org.firstinspires.ftc.teamcode.lib.CommandBase.Action;
 import org.firstinspires.ftc.teamcode.lib.CommandBase.PrebuiltActions.ActionParallel;
 import org.firstinspires.ftc.teamcode.lib.CommandBase.PrebuiltActions.ActionSeries;
@@ -38,6 +39,7 @@ import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Pathing.PrebuiltPathin
 import org.firstinspires.ftc.teamcode.src.Subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.TransferSubsystem;
+import org.firstinspires.ftc.teamcode.src.UniversalTools.PowerCalc;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.RobotHardware;
 
 @Autonomous(name="1 Tip 1 Shot Right Side Auto",preselectTeleOp="Basic TeleOp")
@@ -61,7 +63,7 @@ public class RightSideAuto_1Tip_NoShoot extends ScheduledOpMode {
 
         intake=new IntakeSubsystem(robot);
         transfer=new TransferSubsystem(robot);
-        shooter=new ShooterSubsystem(robot);
+        shooter=new ShooterSubsystem(robot, new PowerCalc());
 
         //All just inits, like in teleop
 

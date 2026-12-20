@@ -44,6 +44,7 @@ import org.firstinspires.ftc.teamcode.src.Subsystems.LimelightSubSystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.TransferSubsystem;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.Alliance;
+import org.firstinspires.ftc.teamcode.src.UniversalTools.PowerCalc;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.RobotHardware;
 
 @Autonomous(name="Dynamic Right Side Auto",preselectTeleOp="Basic TeleOp")
@@ -68,7 +69,7 @@ public class RightSideAuto_Dynamic extends ScheduledOpMode {
 
         intake=new IntakeSubsystem(robot);
         transfer=new TransferSubsystem(robot);
-        shooter=new ShooterSubsystem(robot);
+        shooter=new ShooterSubsystem(robot, new PowerCalc());
         limelight=new LimelightSubSystem(robot);
         limelight.init(Alliance.BLUE);
 

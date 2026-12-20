@@ -60,12 +60,12 @@ public class ShooterCommand extends CommandBase {
     }
 
     private void executeVelocityControlled() {
-        boolean flywheelValid = shooterSubsystem.runFlywheel(RobotActionConfig.shooterTargetVelocityRPM);
+        boolean flywheelValid = shooterSubsystem.runDynamicFlywheel();
         runFeedWhenReady(flywheelValid && shooterSubsystem.isFlywheelReady());
     }
 
     private void executeTimeControlled() {
-        boolean flywheelValid = shooterSubsystem.runFlywheel(RobotActionConfig.shooterTargetVelocityRPM);
+        boolean flywheelValid = shooterSubsystem.runDynamicFlywheel();
         boolean spoolTimeElapsed = spoolTimer.seconds() >= RobotActionConfig.shooterSpoolUpTimeSeconds;
         runFeedWhenReady(flywheelValid && spoolTimeElapsed);
     }

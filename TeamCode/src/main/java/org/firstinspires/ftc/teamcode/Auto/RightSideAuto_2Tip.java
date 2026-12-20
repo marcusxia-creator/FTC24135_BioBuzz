@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Pathing.ArcDirection;
 import org.firstinspires.ftc.teamcode.src.Subsystems.*;
+import org.firstinspires.ftc.teamcode.src.UniversalTools.PowerCalc;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.RobotHardware;
 import org.firstinspires.ftc.teamcode.lib.CommandBase.Action;
 import org.firstinspires.ftc.teamcode.lib.CommandBase.PrebuiltActions.*;
@@ -43,7 +44,7 @@ public class RightSideAuto_2Tip extends ScheduledOpMode {
 
         intake=new IntakeSubsystem(robot);
         transfer=new TransferSubsystem(robot);
-        shooter=new ShooterSubsystem(robot);
+        shooter=new ShooterSubsystem(robot, new PowerCalc());
 
         //All just inits, like in teleop
 

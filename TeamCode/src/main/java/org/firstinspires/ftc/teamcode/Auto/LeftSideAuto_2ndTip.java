@@ -49,6 +49,7 @@ import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Pathing.PrebuiltPathin
 import org.firstinspires.ftc.teamcode.src.Subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.TransferSubsystem;
+import org.firstinspires.ftc.teamcode.src.UniversalTools.PowerCalc;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.RobotHardware;
 
 @Autonomous(name="2nd Tip Left Side Auto",preselectTeleOp="Basic TeleOp")
@@ -75,7 +76,7 @@ public class LeftSideAuto_2ndTip extends ScheduledOpMode {
 
         intake=new IntakeSubsystem(robot);
         transfer=new TransferSubsystem(robot);
-        shooter=new ShooterSubsystem(robot);
+        shooter=new ShooterSubsystem(robot, new PowerCalc());
 
         //All just inits, like in teleop
 
