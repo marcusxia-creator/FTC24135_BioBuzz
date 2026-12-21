@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.src.Subsystems;
 import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.resetPose;
 import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.cell1;
 import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.cell2;
+import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.shooterOffsetX;
+import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.shooterOffsetY;
 
 
 import com.acmerobotics.dashboard.config.Config;
@@ -26,8 +28,8 @@ public class RobotDriveSubsystem extends SubsystemBase {
     private final double SWITCH_MARGIN = 6.0; //inch
     private final double STICK_DEADBAND = 0.05;
     public static double MANUAL_TURN_SCALE = 0.6;
-    public static double HEADING_DEADBAND = 1.5;
-    public static double KP_TURN = 0.02;
+    public static double HEADING_DEADBAND = 0.7;
+    public static double KP_TURN = 0.03;
     public static double MAX_TURN_POWER = 0.62;
 
     private double FLPower = 0;
@@ -90,16 +92,27 @@ public class RobotDriveSubsystem extends SubsystemBase {
             strafe = rotX;
         }
 
+        // Calculate shooter field position from robot pose and body offsets
+        double robotX = botCurrentPose2D.getX(DistanceUnit.INCH);
+        double robotY = botCurrentPose2D.getY(DistanceUnit.INCH);
+        double headingRad = -botCurrentPose2D.getHeading(AngleUnit.RADIANS);
+
+        double cosHeading = Math.cos(headingRad);
+        double sinHeading = Math.sin(headingRad);
+
+        double shooterX = robotX + (shooterOffsetX * cosHeading - shooterOffsetY * sinHeading);
+        double shooterY = robotY + (shooterOffsetX * sinHeading + shooterOffsetY * cosHeading);
+
         selectedCell = chooseCell(
-                botCurrentPose2D.getX(DistanceUnit.INCH),
-                botCurrentPose2D.getY(DistanceUnit.INCH),
+                shooterX,
+                shooterY,
                 selectedCell
         );
 
         Pose2D targetCell = cells[selectedCell];
 
         double error = wrapDegrees(
-                getTargetHeading(botCurrentPose2D.getX(DistanceUnit.INCH), botCurrentPose2D.getY(DistanceUnit.INCH), targetCell)
+                getTargetHeading(shooterX, shooterY, targetCell)
                         - botCurrentPose2D.getHeading(AngleUnit.DEGREES)
         );
 
