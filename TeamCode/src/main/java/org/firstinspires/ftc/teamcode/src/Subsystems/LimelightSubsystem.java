@@ -33,17 +33,17 @@ public class LimelightSubsystem extends SubsystemBase {
     // Physical width of a single AprilTag (in inches)
     private double physicalTagWidthInches = 3.25;
 
-    // Limelight 3A horizontal Field of View in degrees & resolution
+    // Limelight 3A horizontal Field of View in degrees & resolution (960x720 pipeline)
     private static final double LIMELIGHT_3A_HORIZONTAL_FOV_DEGREES = 54.5;
-    private static final double CAMERA_FRAME_WIDTH_PIXELS = 640.0;
+    private static final double CAMERA_FRAME_WIDTH_PIXELS = 960.0;
 
     // Camera mounting & field target geometry (for single-tag ty vertical trig)
     private double cameraHeightInches = 12.0;  // Height of camera lens center from floor
-    private double targetHeightInches = 65.6;  // Height of AprilTag target center from floor
+    private double targetHeightInches = 50;  // Height of AprilTag target center from floor
     private double cameraPitchDegrees = 0.0;   // Tilt angle (+ Up, - Down)
 
-    private double cameraOffsetX = 0.0;
-    private double cameraOffsetY = 0.0;
+    private double cameraOffsetX = 3.25;
+    private double cameraOffsetY = 1.27;
 
     private double clusterOffsetY = 0.0;
 
@@ -320,6 +320,23 @@ public class LimelightSubsystem extends SubsystemBase {
                         txToCenter = 0.0;
                     }
                     isCenterValid = true;
+                }
+
+                // Step 5: Transform camera-relative (tx, distance) to ROBOT CENTER coordinates
+                if (isCenterValid && distanceToCenterInches > 0.01) {
+                    double txRad = Math.toRadians(txToCenter);
+
+                    // Target coordinates in Camera Frame (+X = Forward, +Y = Left)
+                    double xCamForward = distanceToCenterInches * Math.cos(txRad);
+                    double yCamLeft    = -distanceToCenterInches * Math.sin(txRad);
+
+                    // Target coordinates in Robot Center Frame (+X = Forward, +Y = Left)
+                    double xRobotForward = xCamForward + cameraOffsetX;
+                    double yRobotLeft    = yCamLeft + cameraOffsetY;
+
+                    // Angle and distance relative to Robot Center
+                    distanceToCenterInches = Math.hypot(xRobotForward, yRobotLeft);
+                    txToCenter = -Math.toDegrees(Math.atan2(yRobotLeft, xRobotForward));
                 }
             } else if (!fiducialResults.isEmpty()) {
                 // Fallback to raw tx if no tags match configured clusters

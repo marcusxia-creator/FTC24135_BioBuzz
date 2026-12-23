@@ -100,7 +100,6 @@ public class RobotDriveSubsystem extends SubsystemBase {
             strafe = rotX;
         }
 
-        /**
         // Calculate shooter field position from robot pose and body offsets
         double robotX = botCurrentPose2D.getX(DistanceUnit.INCH);
         double robotY = botCurrentPose2D.getY(DistanceUnit.INCH);
@@ -111,11 +110,10 @@ public class RobotDriveSubsystem extends SubsystemBase {
 
         double shooterX = robotX + (shooterOffsetX * cosHeading - shooterOffsetY * sinHeading);
         double shooterY = robotY + (shooterOffsetX * sinHeading + shooterOffsetY * cosHeading);
-        */
 
         selectedCell = chooseCell(
-                botCurrentPose2D.getX(DistanceUnit.INCH),
-                botCurrentPose2D.getY(DistanceUnit.INCH),
+                shooterX,
+                shooterY,
                 selectedCell
         );
 
@@ -139,7 +137,7 @@ public class RobotDriveSubsystem extends SubsystemBase {
         double limelightError = lastValidLimelightError;
 
         double pinpointError = wrapDegrees(
-                getTargetHeading(botCurrentPose2D.getX(DistanceUnit.INCH), botCurrentPose2D.getY(DistanceUnit.INCH), targetCell)
+                getTargetHeading(shooterX, shooterY, targetCell)
                         - botCurrentPose2D.getHeading(AngleUnit.DEGREES)
         );
 

@@ -41,8 +41,8 @@ public class Limelight2DCenterSubsystem extends SubsystemBase {
 
     // Limelight 3A horizontal Field of View in degrees
     private static final double LIMELIGHT_3A_HORIZONTAL_FOV_DEGREES = 54.5;
-    // Camera frame width in pixels (standard Limelight stream resolution)
-    private static final double CAMERA_FRAME_WIDTH_PIXELS = 640;
+    // Camera frame width in pixels (Limelight 960x720 pipeline resolution)
+    private static final double CAMERA_FRAME_WIDTH_PIXELS = 960.0;
 
     ///singleTag
     private double distanceToCenterInches = 0.0;

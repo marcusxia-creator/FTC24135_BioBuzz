@@ -83,9 +83,9 @@ public class RobotActionConfig {
 
 
     ///Pose Values
-    public static double shooterOffsetX = -2.5; //inch
+    public static double shooterOffsetX = -2.5; //inch -2.5
     public static double shooterOffsetY = -2.5;
-    public static final Pose2D cell1 = new Pose2D(DistanceUnit.INCH, -11, -16, AngleUnit.DEGREES, 0); ///Pose2D(DistanceUnit.INCH, 16, -12, AngleUnit.DEGREES, 0); -11, -16
-    public static final Pose2D cell2 = new Pose2D(DistanceUnit.INCH, -11, 16, AngleUnit.DEGREES, 0);
+    public static final Pose2D cell1 = new Pose2D(DistanceUnit.INCH, -17, -18.5, AngleUnit.DEGREES, 0); ///Pose2D(DistanceUnit.INCH, 16, -12, AngleUnit.DEGREES, 0); -11, -16
+    public static final Pose2D cell2 = new Pose2D(DistanceUnit.INCH, -17, 18.5, AngleUnit.DEGREES, 0);
     public static final Pose2D resetPose = new Pose2D(DistanceUnit.INCH, -66, -11.10937008, AngleUnit.DEGREES, 0); ///-63.747433622047
 }

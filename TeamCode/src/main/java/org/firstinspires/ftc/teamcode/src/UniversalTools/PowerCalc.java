@@ -21,13 +21,15 @@ public class PowerCalc {
     private int selectedCell = 0;
     private final double SWITCH_MARGIN = 6.0; //inch
 
+    private final double distanceOffset = 6.36945837;
+
     ///Distance Thresholds
-    private final double NEAR_EDGE = 35;
-    private final double NEAR = 37;
-    private final double MID = 48;
-    private final double FAR = 54;
-    private final double FAR_EDGE = 63;
-    private final double FAR_FAR_EDGE = 78;
+    private final double NEAR_EDGE = 35 + distanceOffset;
+    private final double NEAR = 37 + distanceOffset;
+    private final double MID = 48 + distanceOffset;
+    private final double FAR = 54 + distanceOffset;
+    private final double FAR_EDGE = 63 + distanceOffset;
+    private final double FAR_FAR_EDGE = 78 + distanceOffset;
 
     private int zone = 0;
     private double robotDistanceToCell;
