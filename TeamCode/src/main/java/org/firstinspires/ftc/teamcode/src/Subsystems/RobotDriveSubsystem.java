@@ -38,6 +38,8 @@ public class RobotDriveSubsystem extends SubsystemBase {
     private double BLPower = 0;
     private double BRPower = 0;
 
+    ///Limelight
+    private double maxAllowedDifferenceDeg = 0.7;
     private Pose2D robotResetPose;
     private boolean isFieldCentric;
 
@@ -116,14 +118,22 @@ public class RobotDriveSubsystem extends SubsystemBase {
 
         double error;
 
-        if (limelight.isCenterValid()) {
-            error = limelight.getTxToCenter();
+        double limelightError = limelight.getTxToCenter();;
+        double pinpointError = wrapDegrees(
+                getTargetHeading(botCurrentPose2D.getX(DistanceUnit.INCH), botCurrentPose2D.getY(DistanceUnit.INCH), targetCell)
+                        - botCurrentPose2D.getHeading(AngleUnit.DEGREES)
+        );
+
+        boolean pinpointIsFried = (limelightError - pinpointError > maxAllowedDifferenceDeg) && (limelightError - pinpointError < -maxAllowedDifferenceDeg);
+
+        if (!limelight.isCenterValid()) {
+            error = pinpointError;
+        }
+        else if (pinpointIsFried) {
+            error = limelightError;
         }
         else {
-            error = wrapDegrees(
-                    getTargetHeading(botCurrentPose2D.getX(DistanceUnit.INCH), botCurrentPose2D.getY(DistanceUnit.INCH), targetCell)
-                            - botCurrentPose2D.getHeading(AngleUnit.DEGREES)
-            );
+            error = ((pinpointError + limelightError) / 2);
         }
 
         if (ps) {
