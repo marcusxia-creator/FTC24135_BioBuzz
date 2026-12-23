@@ -256,8 +256,9 @@ public class LimelightSubsystem extends SubsystemBase {
                 int count = Math.min(bestTracker.count, bestTracker.tagBuffer.length);
 
                 if (count >= 2) {
-                    // Multi-tag pairwise 2D linear interpolation
+                    // Multi-tag pairwise 2D Exact Pinhole Trigonometry
                     double sumCenterTx = 0.0;
+                    double sumDistance = 0.0;
                     int pairCount = 0;
 
                     for (int i = 0; i < count; i++) {
@@ -267,18 +268,33 @@ public class LimelightSubsystem extends SubsystemBase {
 
                             double deltaX = t2.xOffset - t1.xOffset;
                             if (Math.abs(deltaX) > 0.001) {
-                                double centerTxPair = (t2.xOffset * t1.tx - t1.xOffset * t2.tx) / deltaX;
-                                sumCenterTx += centerTxPair;
-                                pairCount++;
+                                double tx1Rad = Math.toRadians(t1.tx);
+                                double tx2Rad = Math.toRadians(t2.tx);
+
+                                double tanDiff = Math.tan(tx2Rad) - Math.tan(tx1Rad);
+                                if (Math.abs(tanDiff) > 1e-4) {
+                                    // Exact pinhole distance (inches)
+                                    double pairDistance = deltaX / tanDiff;
+
+                                    // Exact pinhole center angle
+                                    double centerTan = (t2.xOffset * Math.tan(tx1Rad) - t1.xOffset * Math.tan(tx2Rad)) / deltaX;
+                                    double centerTxPair = Math.toDegrees(Math.atan(centerTan));
+
+                                    sumCenterTx += centerTxPair;
+                                    sumDistance += pairDistance;
+                                    pairCount++;
+                                }
                             }
                         }
                     }
 
                     if (pairCount > 0) {
                         txToCenter = sumCenterTx / pairCount;
+                        distanceToCenterInches = sumDistance / pairCount;
                         isCenterValid = true;
                     } else {
                         txToCenter = bestTracker.tagBuffer[0].tx;
+                        distanceToCenterInches = 0.0;
                         isCenterValid = true;
                     }
 
