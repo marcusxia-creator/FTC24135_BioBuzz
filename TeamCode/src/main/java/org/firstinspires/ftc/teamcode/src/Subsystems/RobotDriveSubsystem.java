@@ -42,6 +42,7 @@ public class RobotDriveSubsystem extends SubsystemBase {
     private double maxAllowedDifferenceDeg = 0.7;
     private ElapsedTime limelightLossTimer = new ElapsedTime();
     private double lastValidLimelightError = 0.0;
+    private double lastHeadingDegrees = 0.0;
     private static final double LIMELIGHT_HOLD_TIME_SEC = 0.20; // 200 ms persistence threshold
     private Pose2D robotResetPose;
     private boolean isFieldCentric;
@@ -119,11 +120,18 @@ public class RobotDriveSubsystem extends SubsystemBase {
 
         Pose2D targetCell = cells[selectedCell];
 
+        double currentHeadingDeg = botCurrentPose2D.getHeading(AngleUnit.DEGREES);
+        double deltaHeading = wrapDegrees(currentHeadingDeg - lastHeadingDegrees);
+        lastHeadingDegrees = currentHeadingDeg;
+
         double error;
 
         if (limelight.isCenterValid()) {
             limelightLossTimer.reset();
             lastValidLimelightError = limelight.getTxToCenter();
+        } else {
+            // Update last valid Limelight reading using Odometry turn delta while tags are lost
+            lastValidLimelightError = wrapDegrees(lastValidLimelightError - deltaHeading);
         }
 
         boolean limelightActive = limelight.isCenterValid() || (limelightLossTimer.seconds() < LIMELIGHT_HOLD_TIME_SEC);
