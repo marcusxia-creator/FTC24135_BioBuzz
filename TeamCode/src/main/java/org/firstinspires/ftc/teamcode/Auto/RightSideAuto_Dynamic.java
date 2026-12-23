@@ -6,17 +6,10 @@ import static org.firstinspires.ftc.teamcode.lib.CommandBase.PrebuiltActions.Act
 import static org.firstinspires.ftc.teamcode.lib.CommandBase.PrebuiltActions.ActionParallel.TERMINATIONTYPE.FIRST;
 import static org.firstinspires.ftc.teamcode.lib.CommandBase.PrebuiltActions.ActionParallel.TERMINATIONTYPE.NONE;
 import static org.firstinspires.ftc.teamcode.lib.IceWaddler2.IWConfig.maxSpeed;
-import static org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Math.Measurement.Units.Unit.deg;
-import static org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Math.Measurement.Units.Unit.feet;
-import static org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Math.Measurement.Units.Unit.metersPerSecond;
-import static org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Math.Measurement.Units.Unit.s;
-import static org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Pathing.ArcDirection.COUNTERCLOCKWISE;
 import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.flowerRampUpPos;
 import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.limiterDownPos;
 
-import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
 import org.firstinspires.ftc.teamcode.lib.CommandBase.Action;
 import org.firstinspires.ftc.teamcode.lib.CommandBase.PrebuiltActions.ActionParallel;
@@ -26,21 +19,14 @@ import org.firstinspires.ftc.teamcode.lib.CommandBase.PrebuiltActions.Conditiona
 import org.firstinspires.ftc.teamcode.lib.CommandBase.PrebuiltActions.Delay;
 import org.firstinspires.ftc.teamcode.lib.CommandBase.ScheduledOpMode;
 import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.IceWaddler;
-import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Math.Measurement.Scalar;
-import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Math.Measurement.SpecialMeasurements.NormalizedAngle;
 import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Math.Measurement.SpecialMeasurements.PathingPoint;
 import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Math.Measurement.SpecialMeasurements.Position;
-import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Math.Measurement.SpecialMeasurements.PositiveAngle;
-import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Math.Measurement.Vector;
-import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Pathing.ArcDirection;
-import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Pathing.PrebuiltMotionProfiles.SCurveHP;
 import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Pathing.PrebuiltMotionProfiles.linearHP;
 import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Pathing.PrebuiltMotionProfiles.maxSpeedMP;
-import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Pathing.PrebuiltPathingElements.FixedArc;
 import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Pathing.PrebuiltPathingElements.Line;
 import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Pathing.PrebuiltPathingElements.holdPos;
 import org.firstinspires.ftc.teamcode.src.Subsystems.IntakeSubsystem;
-import org.firstinspires.ftc.teamcode.src.Subsystems.LimelightSubSystem;
+import org.firstinspires.ftc.teamcode.src.Subsystems.LimelightAutoSubSystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.TransferSubsystem;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.Alliance;
@@ -57,7 +43,7 @@ public class RightSideAuto_Dynamic extends ScheduledOpMode {
     IntakeSubsystem intake;
     TransferSubsystem transfer;
     ShooterSubsystem shooter;
-    LimelightSubSystem limelight;
+    LimelightAutoSubSystem limelight;
 
     @Override
     public void init() {
@@ -70,7 +56,7 @@ public class RightSideAuto_Dynamic extends ScheduledOpMode {
         intake=new IntakeSubsystem(robot);
         transfer=new TransferSubsystem(robot);
         shooter=new ShooterSubsystem(robot, new PowerCalc());
-        limelight=new LimelightSubSystem(robot);
+        limelight=new LimelightAutoSubSystem(robot);
         limelight.init(Alliance.BLUE);
 
         //All just inits, like in teleop

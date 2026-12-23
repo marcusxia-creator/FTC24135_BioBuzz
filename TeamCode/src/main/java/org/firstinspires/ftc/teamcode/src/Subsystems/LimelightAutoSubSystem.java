@@ -10,14 +10,14 @@ import org.firstinspires.ftc.teamcode.src.UniversalTools.RobotHardware;
 import java.util.ArrayList;
 import java.util.List;
 
-public class LimelightSubSystem extends SubsystemBase {
+public class LimelightAutoSubSystem extends SubsystemBase {
     private RobotHardware robot;
 
     private double tx = 0.0;
     private List<Integer> tagDetected = new ArrayList<>();
     private int maxTagCount = 4;
 
-    public LimelightSubSystem(RobotHardware robot) {
+    public LimelightAutoSubSystem(RobotHardware robot) {
         this.robot = robot;
     }
 

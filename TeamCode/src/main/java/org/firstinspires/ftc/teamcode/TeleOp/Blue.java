@@ -14,11 +14,11 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.src.Commands.RobotDriveCommand;
 import org.firstinspires.ftc.teamcode.src.Subsystems.ControlSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.IntakeSubsystem;
+import org.firstinspires.ftc.teamcode.src.Subsystems.LimelightSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.RobotDriveSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.TransferSubsystem;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.PowerCalc;
-import org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.RobotHardware;
 
 @Config
@@ -33,6 +33,7 @@ public class Blue extends CommandOpMode {
     private GamepadEx gamepad2Ex;
     private RobotHardware robot;
     private PowerCalc powerCalc;
+    private LimelightSubsystem limelight;
 
     public static double actualShooterRPM;
 
@@ -47,7 +48,10 @@ public class Blue extends CommandOpMode {
 
         powerCalc = new PowerCalc();
 
-        robotDrive = new RobotDriveSubsystem(robot, isRedAlliance);
+        limelight = new LimelightSubsystem(robot);
+        limelight.init(false);
+
+        robotDrive = new RobotDriveSubsystem(robot, limelight);
         intake = new IntakeSubsystem(robot);
         transfer = new TransferSubsystem(robot);
         shooter = new ShooterSubsystem(robot, powerCalc);
@@ -119,13 +123,24 @@ public class Blue extends CommandOpMode {
         telemetry.addData("Right Flywheel TPS", actualShooterTicksPerSecond);
         telemetry.addData("Shooter power", robot.rightShooterMotor.getPower());
         telemetry.addData("Shooter zone", powerCalc.getZone());
+        telemetry.addData("Distance to shoot", powerCalc.getDistance());
         telemetry.addLine("---TRANSFER TELEMETRY---");
         telemetry.addData("Transfer At Speed", transfer.isTransferReady());
         telemetry.addData("Transfer Running", transfer.isTransferRunning());
         telemetry.addData("Transfer Target RPM", transfer.getTransferTargetRPM());
         telemetry.addData("Transfer Current RPM", transfer.getTransferCurrentRPM());
         telemetry.addData("Shooter Encoder Position", shooter.getShooterEncoderPosition());
+        telemetry.addLine("--- LIMELIGHT---");
+        telemetry.addData("isTipped", limelight.isTipped(25));
+        telemetry.addData("tx", limelight.getTxToCenter());
         telemetry.update();
+
+        if (limelight.isTipped(25)) {
+            robot.LED.setPosition(1);
+        }
+        else {
+            robot.LED.setPosition(0);
+        }
     }
     ///helper method to select the axis from either gamepad1 or gamepad2, prioritizing gamepad1 if it has a non-zero input.
     private static double selectAxis(double primary, double secondary) {

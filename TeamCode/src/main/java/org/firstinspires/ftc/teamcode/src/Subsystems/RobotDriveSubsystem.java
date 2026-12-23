@@ -1,10 +1,9 @@
 package org.firstinspires.ftc.teamcode.src.Subsystems;
-import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.resetPose;
 import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.cell1;
 import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.cell2;
+import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.resetPose;
 import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.shooterOffsetX;
 import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.shooterOffsetY;
-
 
 import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -20,6 +19,7 @@ public class RobotDriveSubsystem extends SubsystemBase {
     double lastStrafe;
     double lastTurn;
     private RobotHardware robot;
+    private LimelightSubsystem limelight;
 
     ///DRIVE_N_TURN
     private Pose2D[] cells;
@@ -37,6 +37,12 @@ public class RobotDriveSubsystem extends SubsystemBase {
     private double BLPower = 0;
     private double BRPower = 0;
 
+    ///Limelight
+    private double maxAllowedDifferenceDeg = 0.7;
+    private ElapsedTime limelightLossTimer = new ElapsedTime();
+    private double lastValidLimelightError = 0.0;
+    private double lastHeadingDegrees = 0.0;
+    private static final double LIMELIGHT_HOLD_TIME_SEC = 0.20; // 200 ms persistence threshold
     private Pose2D robotResetPose;
     private boolean isFieldCentric;
 
@@ -45,13 +51,14 @@ public class RobotDriveSubsystem extends SubsystemBase {
 
     private Pose2D botCurrentPose2D;
 
-    public RobotDriveSubsystem (RobotHardware robot, boolean isRedAlliance) {
+    public RobotDriveSubsystem (RobotHardware robot, LimelightSubsystem limelight) {
         this.robot = robot;
         this.cells = new Pose2D[] {
                 cell1,
                 cell2
         };
         this.robotResetPose = resetPose;
+        this.limelight = limelight;
         this.selectedCell = 0;
     }
 
@@ -59,6 +66,7 @@ public class RobotDriveSubsystem extends SubsystemBase {
     @Override
     public void periodic() {
         robot.odo.update();
+        limelight.run();
     }
 
     public void mecanumDrive (double forward, double strafe, double turn, boolean ps, boolean start, boolean back){
@@ -92,6 +100,7 @@ public class RobotDriveSubsystem extends SubsystemBase {
             strafe = rotX;
         }
 
+        /**
         // Calculate shooter field position from robot pose and body offsets
         double robotX = botCurrentPose2D.getX(DistanceUnit.INCH);
         double robotY = botCurrentPose2D.getY(DistanceUnit.INCH);
@@ -102,19 +111,49 @@ public class RobotDriveSubsystem extends SubsystemBase {
 
         double shooterX = robotX + (shooterOffsetX * cosHeading - shooterOffsetY * sinHeading);
         double shooterY = robotY + (shooterOffsetX * sinHeading + shooterOffsetY * cosHeading);
+        */
 
         selectedCell = chooseCell(
-                shooterX,
-                shooterY,
+                botCurrentPose2D.getX(DistanceUnit.INCH),
+                botCurrentPose2D.getY(DistanceUnit.INCH),
                 selectedCell
         );
 
         Pose2D targetCell = cells[selectedCell];
 
-        double error = wrapDegrees(
-                getTargetHeading(shooterX, shooterY, targetCell)
+        double currentHeadingDeg = botCurrentPose2D.getHeading(AngleUnit.DEGREES);
+        double deltaHeading = wrapDegrees(currentHeadingDeg - lastHeadingDegrees);
+        lastHeadingDegrees = currentHeadingDeg;
+
+        double error;
+
+        if (limelight.isCenterValid()) {
+            limelightLossTimer.reset();
+            lastValidLimelightError = limelight.getTxToCenter();
+        } else {
+            // Update last valid Limelight reading using Odometry turn delta while tags are lost
+            lastValidLimelightError = wrapDegrees(lastValidLimelightError - deltaHeading);
+        }
+
+        boolean limelightActive = limelight.isCenterValid() || (limelightLossTimer.seconds() < LIMELIGHT_HOLD_TIME_SEC);
+        double limelightError = lastValidLimelightError;
+
+        double pinpointError = wrapDegrees(
+                getTargetHeading(botCurrentPose2D.getX(DistanceUnit.INCH), botCurrentPose2D.getY(DistanceUnit.INCH), targetCell)
                         - botCurrentPose2D.getHeading(AngleUnit.DEGREES)
         );
+
+        boolean pinpointIsFried = Math.abs(limelightError - pinpointError) > maxAllowedDifferenceDeg;
+
+        if (!limelightActive) {
+            error = pinpointError;
+        }
+        else if (pinpointIsFried) {
+            error = -limelightError;
+        }
+        else {
+            error = ((pinpointError - limelightError) / 2);
+        }
 
         if (ps) {
             lastForward = forward;

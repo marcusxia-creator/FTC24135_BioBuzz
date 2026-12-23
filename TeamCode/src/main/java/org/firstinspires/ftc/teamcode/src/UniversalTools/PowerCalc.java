@@ -7,6 +7,7 @@ import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfi
 import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.cell1;
 import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.cell2;
 import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.shooterRPM4;
+import static org.firstinspires.ftc.teamcode.src.UniversalTools.RobotActionConfig.shooterRPM5;
 
 import com.arcrobotics.ftclib.util.LUT;
 
@@ -21,13 +22,15 @@ public class PowerCalc {
     private final double SWITCH_MARGIN = 6.0; //inch
 
     ///Distance Thresholds
-    private final double NEAR_EDGE = 34.5;
+    private final double NEAR_EDGE = 35;
     private final double NEAR = 37;
     private final double MID = 48;
     private final double FAR = 54;
     private final double FAR_EDGE = 63;
+    private final double FAR_FAR_EDGE = 78;
 
     private int zone = 0;
+    private double robotDistanceToCell;
 
     private final Pose2D[] cells = {
         cell1,
@@ -40,6 +43,7 @@ public class PowerCalc {
        add(2, shooterRPM2);
        add(3, shooterRPM3);
        add(4, shooterRPM4);
+       add(5, shooterRPM5);
     }};
 
     public int getRPM(Pose2D robotPose) {
@@ -75,26 +79,23 @@ public class PowerCalc {
         selectedCell = cellIndex;
 
         zone = 0;
-        double robotDistanceToCell = distanceToCell(x, y, cells[cellIndex]);
 
-        if (robotDistanceToCell >= NEAR_EDGE && robotDistanceToCell < NEAR) {
-            zone = 1;
-        }
-        if (robotDistanceToCell >= NEAR && robotDistanceToCell < MID) {
-            zone = 2;
-        }
-        if (robotDistanceToCell >= MID && robotDistanceToCell < FAR) {
-            zone = 3;
-        }
-        if (robotDistanceToCell >= FAR && robotDistanceToCell < FAR_EDGE) {
-            zone = 4;
-        }
+        robotDistanceToCell = distanceToCell(x, y, cells[cellIndex]);
+
+        if (robotDistanceToCell >= NEAR_EDGE && robotDistanceToCell < NEAR) zone = 1;
+        if (robotDistanceToCell >= NEAR && robotDistanceToCell < MID) zone = 2;
+        if (robotDistanceToCell >= MID && robotDistanceToCell < FAR) zone = 3;
+        if (robotDistanceToCell >= FAR && robotDistanceToCell < FAR_EDGE) zone = 4;
+        if (robotDistanceToCell >= FAR_EDGE && robotDistanceToCell < FAR_FAR_EDGE) zone = 5;
 
         return Optional.ofNullable(shooterTargetRPM.get(zone)).orElse(3000);
     }
 
     public int getZone() {
         return zone;
+    }
+    public double getDistance() {
+        return robotDistanceToCell;
     }
 
     private double distanceToCell (double x, double y, Pose2D cell) {

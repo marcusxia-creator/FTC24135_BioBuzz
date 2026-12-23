@@ -14,6 +14,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.src.Commands.RobotDriveCommand;
 import org.firstinspires.ftc.teamcode.src.Subsystems.ControlSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.IntakeSubsystem;
+import org.firstinspires.ftc.teamcode.src.Subsystems.LimelightSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.RobotDriveSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.TransferSubsystem;
@@ -32,6 +33,7 @@ public class Red extends CommandOpMode {
     private GamepadEx gamepad2Ex;
     private RobotHardware robot;
     private PowerCalc powerCalc;
+    private LimelightSubsystem limelight;
 
     public static double actualShooterRPM;
 
@@ -46,7 +48,10 @@ public class Red extends CommandOpMode {
 
         powerCalc = new PowerCalc();
 
-        robotDrive = new RobotDriveSubsystem(robot, isRedAlliance);
+        limelight = new LimelightSubsystem(robot);
+        limelight.init(true);
+
+        robotDrive = new RobotDriveSubsystem(robot, limelight);
         intake = new IntakeSubsystem(robot);
         transfer = new TransferSubsystem(robot);
         shooter = new ShooterSubsystem(robot, powerCalc);
@@ -118,13 +123,24 @@ public class Red extends CommandOpMode {
         telemetry.addData("Right Flywheel TPS", actualShooterTicksPerSecond);
         telemetry.addData("Shooter power", robot.rightShooterMotor.getPower());
         telemetry.addData("Shooter zone", powerCalc.getZone());
+        telemetry.addData("Distance to shoot", powerCalc.getDistance());
         telemetry.addLine("---TRANSFER TELEMETRY---");
         telemetry.addData("Transfer At Speed", transfer.isTransferReady());
         telemetry.addData("Transfer Running", transfer.isTransferRunning());
         telemetry.addData("Transfer Target RPM", transfer.getTransferTargetRPM());
         telemetry.addData("Transfer Current RPM", transfer.getTransferCurrentRPM());
         telemetry.addData("Shooter Encoder Position", shooter.getShooterEncoderPosition());
+        telemetry.addLine("--- LIMELIGHT---");
+        telemetry.addData("isTipped", limelight.isTipped(25));
+        telemetry.addData("tx", limelight.getTxToCenter());
         telemetry.update();
+
+        if (limelight.isTipped(25)) {
+            robot.LED.setPosition(1);
+        }
+        else {
+            robot.LED.setPosition(0);
+        }
     }
 
     private static double loopFrequencyHz(double dt) {
