@@ -42,6 +42,11 @@ public class LimelightSubsystem extends SubsystemBase {
     private double targetHeightInches = 65.6;  // Height of AprilTag target center from floor
     private double cameraPitchDegrees = 0.0;   // Tilt angle (+ Up, - Down)
 
+    private double cameraOffsetX = 0.0;
+    private double cameraOffsetY = 0.0;
+
+    private double clusterOffsetY = 0.0;
+
     // Detected tag tracking
     private final List<Integer> tagDetected = new ArrayList<>();
     private int maxTagCount = 4;
