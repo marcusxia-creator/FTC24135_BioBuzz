@@ -44,6 +44,7 @@ public class RobotHardware {
 
     public Limelight3A limelight;
     public VoltageSubsystem voltageSubsystem;
+    public Servo LED;
 
 
     public RobotHardware(HardwareMap hardwareMap) {
@@ -119,5 +120,6 @@ public class RobotHardware {
         limelightAdjServo.setDirection(Servo.Direction.REVERSE);
 
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
+        LED = hardwareMap.get(Servo.class, "LED");
     }
 }

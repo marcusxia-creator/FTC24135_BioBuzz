@@ -12,11 +12,10 @@ import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import org.firstinspires.ftc.teamcode.src.Commands.RobotDriveCommand;
 import org.firstinspires.ftc.teamcode.src.Subsystems.ControlSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.IntakeSubsystem;
-import org.firstinspires.ftc.teamcode.src.Subsystems.LimelightAutoCenter;
+import org.firstinspires.ftc.teamcode.src.Subsystems.LimelightSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.RobotDriveSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.TransferSubsystem;
-import org.firstinspires.ftc.teamcode.src.Subsystems.VoltageSubsystem;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.RobotHardware;
 
 @Config
@@ -29,7 +28,7 @@ public class Red extends CommandOpMode {
     private ControlSubsystem controls;
     private GamepadEx gamepad1Ex;
     private GamepadEx gamepad2Ex;
-    private LimelightAutoCenter limelight;
+    private LimelightSubsystem limelight;
     private RobotHardware robot;
 
     public static double actualShooterRPM;
@@ -43,7 +42,7 @@ public class Red extends CommandOpMode {
         robot = new RobotHardware(hardwareMap);
         robot.init();
 
-        limelight = new LimelightAutoCenter(robot);
+        limelight = new LimelightSubsystem(robot);
         limelight.init(isRedAlliance);
         robotDrive = new RobotDriveSubsystem(robot, limelight, isRedAlliance);
         intake = new IntakeSubsystem(robot);
@@ -111,7 +110,17 @@ public class Red extends CommandOpMode {
         telemetry.addData("Right Flywheel TPS", actualShooterTicksPerSecond);
         telemetry.addData("Shooter power", robot.rightShooterMotor.getPower());
         telemetry.addData("Shooter Encoder Position", shooter.getShooterEncoderPosition());
+        telemetry.addLine("--- LIMELIGHT---");
+        telemetry.addData("isTipped", limelight.isTipped(25));
+        telemetry.addData("tx", limelight.getTxToCenter());
         telemetry.update();
+
+        if (limelight.isTipped(25)) {
+            robot.LED.setPosition(1);
+        }
+        else {
+            robot.LED.setPosition(0);
+        }
     }
 
     private static double loopFrequencyHz(double dt) {

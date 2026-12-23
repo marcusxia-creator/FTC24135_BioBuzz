@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.src.Subsystems;
 
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 import org.firstinspires.ftc.teamcode.src.UniversalTools.RobotHardware;
@@ -28,6 +29,8 @@ TODO:
  *
  * Does NOT rely on 3D pose or 3D distance estimation, avoiding 3D depth noise & pose jitter!
  */
+
+@Disabled
 public class Limelight2DCenterSubsystem extends SubsystemBase {
 
     private final RobotHardware robot;

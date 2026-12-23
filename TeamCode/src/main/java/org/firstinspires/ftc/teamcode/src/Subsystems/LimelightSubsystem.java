@@ -20,7 +20,7 @@ import java.util.Map;
  * 3. Single-Pass Cluster Accumulation (combines tag processing & decision scoring).
  * 4. Removed unused corner hypotenuse calculations.
  */
-public class LimelightAutoCenter extends SubsystemBase {
+public class LimelightSubsystem extends SubsystemBase {
 
     private final RobotHardware robot;
 
@@ -160,7 +160,7 @@ public class LimelightAutoCenter extends SubsystemBase {
     // Pre-allocated array of trackers for the 4 clusters
     private final ClusterTracker[] clusterTrackers = new ClusterTracker[TagCluster.values().length];
 
-    public LimelightAutoCenter(RobotHardware robot) {
+    public LimelightSubsystem(RobotHardware robot) {
         this.robot = robot;
         TagCluster[] clusters = TagCluster.values();
         for (int i = 0; i < clusters.length; i++) {
@@ -199,6 +199,7 @@ public class LimelightAutoCenter extends SubsystemBase {
     }
 
     public void run() {
+        //updates limelight output
         LLResult result = robot.limelight.getLatestResult();
         tagDetected.clear();
 
@@ -350,9 +351,14 @@ public class LimelightAutoCenter extends SubsystemBase {
     }
 
     public boolean isTipped(double percentYield) {
+        //percentYield -> is the threshold used to determine tipped condition
+        // manual integer input between 0 - 100;
+
+        //limiter
         if (percentYield > 100) percentYield = 100;
         if (percentYield <= 0) percentYield = 25;
 
+        // condition
         double percentDetected = ((double) tagDetected.size() / maxTagCount) * 100;
         return percentDetected >= percentYield;
     }

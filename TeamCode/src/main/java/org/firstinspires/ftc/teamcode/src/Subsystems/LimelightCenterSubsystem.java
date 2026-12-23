@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.src.Subsystems;
 
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
@@ -16,6 +17,8 @@ import java.util.Map;
  * Subsystem for calculating the robot heading (tx) relative to the geometric center
  * of a cluster of 4 AprilTags, even when only 1, 2, 3, or 4 tags are detected.
  */
+
+@Disabled
 public class LimelightCenterSubsystem extends SubsystemBase {
 
     private final RobotHardware robot;
