@@ -124,7 +124,7 @@ public class RobotDriveSubsystem extends SubsystemBase {
                         - botCurrentPose2D.getHeading(AngleUnit.DEGREES)
         );
 
-        boolean pinpointIsFried = (limelightError - pinpointError > maxAllowedDifferenceDeg) && (limelightError - pinpointError < -maxAllowedDifferenceDeg);
+        boolean pinpointIsFried = Math.abs(limelightError - pinpointError) > maxAllowedDifferenceDeg;
 
         if (!limelight.isCenterValid()) {
             error = pinpointError;
