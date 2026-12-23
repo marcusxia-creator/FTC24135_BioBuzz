@@ -40,6 +40,9 @@ public class RobotDriveSubsystem extends SubsystemBase {
 
     ///Limelight
     private double maxAllowedDifferenceDeg = 0.7;
+    private ElapsedTime limelightLossTimer = new ElapsedTime();
+    private double lastValidLimelightError = 0.0;
+    private static final double LIMELIGHT_HOLD_TIME_SEC = 0.20; // 200 ms persistence threshold
     private Pose2D robotResetPose;
     private boolean isFieldCentric;
 
@@ -118,7 +121,14 @@ public class RobotDriveSubsystem extends SubsystemBase {
 
         double error;
 
-        double limelightError = limelight.getTxToCenter();;
+        if (limelight.isCenterValid()) {
+            limelightLossTimer.reset();
+            lastValidLimelightError = limelight.getTxToCenter();
+        }
+
+        boolean limelightActive = limelight.isCenterValid() || (limelightLossTimer.seconds() < LIMELIGHT_HOLD_TIME_SEC);
+        double limelightError = lastValidLimelightError;
+
         double pinpointError = wrapDegrees(
                 getTargetHeading(botCurrentPose2D.getX(DistanceUnit.INCH), botCurrentPose2D.getY(DistanceUnit.INCH), targetCell)
                         - botCurrentPose2D.getHeading(AngleUnit.DEGREES)
@@ -126,7 +136,7 @@ public class RobotDriveSubsystem extends SubsystemBase {
 
         boolean pinpointIsFried = Math.abs(limelightError - pinpointError) > maxAllowedDifferenceDeg;
 
-        if (!limelight.isCenterValid()) {
+        if (!limelightActive) {
             error = pinpointError;
         }
         else if (pinpointIsFried) {
