@@ -228,18 +228,7 @@ public class RobotDriveSubsystem extends SubsystemBase {
     private double getTargetHeading(double x, double y, Pose2D targetCell) {
         double dx = targetCell.getX(DistanceUnit.INCH) - x;
         double dy = targetCell.getY(DistanceUnit.INCH) - y;
-
-        double centerHeading = Math.toDegrees(Math.atan2(dy, dx));
-        double distance = Math.hypot(dx, dy);
-
-        if (distance < 1e-3) {
-            return centerHeading;
-        }
-
-        double ratio = Range.clip(shooterOffsetY / distance, -1.0, 1.0);
-        double angularCorrection = Math.toDegrees(Math.asin(ratio));
-
-        return centerHeading - angularCorrection;
+        return Math.toDegrees(Math.atan2(dy, dx));
     }
 
     private double wrapDegrees(double angle) {
