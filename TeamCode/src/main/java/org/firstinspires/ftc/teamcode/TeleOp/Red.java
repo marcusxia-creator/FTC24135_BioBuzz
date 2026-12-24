@@ -108,6 +108,7 @@ public class Red extends CommandOpMode {
         telemetry.addData("PoseX", "%.1f", xPos);
         telemetry.addData("PoseY", "%.1f", yPos);
         telemetry.addData("Heading", "%.1f", heading);
+        telemetry.addData("Target Heading", "%.1f", robotDrive.getTargetHeading());
 
         telemetry.addData("Intake Target Power", "%.1f", intake.getIntakeMotorPower());
         telemetry.addData("Intake Active Power", "%.2f", robot.intakeMotor.getPower());

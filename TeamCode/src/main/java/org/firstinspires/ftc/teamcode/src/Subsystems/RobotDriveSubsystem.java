@@ -9,6 +9,7 @@ import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
+import com.seattlesolvers.solverslib.controller.PIDController;
 
 import org.firstinspires.ftc.robotcore.external.navigation.*;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.RobotHardware;
@@ -28,9 +29,12 @@ public class RobotDriveSubsystem extends SubsystemBase {
     private final double SWITCH_MARGIN = 6.0; //inch
     private final double STICK_DEADBAND = 0.05;
     public static double MANUAL_TURN_SCALE = 0.6;
-    public static double HEADING_DEADBAND = 0.7;
-    public static double KP_TURN = 0.03;
-    public static double MAX_TURN_POWER = 0.62;
+    public static double HEADING_DEADBAND = 0.6;
+    public static double KP_TURN = 0.05;
+    public static double KI_TURN = 0.0;
+    public static double KD_TURN = 0.0035;
+    public static double MAX_TURN_POWER = 0.8;
+    private PIDController drivePID = new PIDController(KP_TURN, KI_TURN, KD_TURN);
 
     private double FLPower = 0;
     private double FRPower = 0;
@@ -50,6 +54,7 @@ public class RobotDriveSubsystem extends SubsystemBase {
     private double DEBOUNCE_THRESHOLD = 0.25;
 
     private Pose2D botCurrentPose2D;
+    private double targetHeading = 0.0;
 
     public RobotDriveSubsystem (RobotHardware robot, LimelightSubsystem limelight) {
         this.robot = robot;
@@ -71,6 +76,10 @@ public class RobotDriveSubsystem extends SubsystemBase {
 
     public void mecanumDrive (double forward, double strafe, double turn, boolean ps, boolean start, boolean back){
         botCurrentPose2D = robot.odo.getPosition();
+
+        drivePID.setP(KP_TURN);
+        drivePID.setI(KI_TURN);
+        drivePID.setD(KD_TURN);
 
         if (back && debounceTimer.seconds() >= DEBOUNCE_THRESHOLD) { ///How do add debounce timer?
             debounceTimer.reset();
@@ -103,12 +112,12 @@ public class RobotDriveSubsystem extends SubsystemBase {
         // Calculate shooter field position from robot pose and body offsets
         double robotX = botCurrentPose2D.getX(DistanceUnit.INCH);
         double robotY = botCurrentPose2D.getY(DistanceUnit.INCH);
-        double headingRad = -botCurrentPose2D.getHeading(AngleUnit.RADIANS);
+        double headingRad = botCurrentPose2D.getHeading(AngleUnit.RADIANS);
 
         double cosHeading = Math.cos(headingRad);
         double sinHeading = Math.sin(headingRad);
 
-        double shooterX = robotX + (shooterOffsetX * cosHeading - shooterOffsetY * sinHeading);
+        double shooterX = robotX + (shooterOffsetX * cosHeading - shooterOffsetY * sinHeading); ///was a cosHeading - shooterOffsetY
         double shooterY = robotY + (shooterOffsetX * sinHeading + shooterOffsetY * cosHeading);
 
         selectedCell = chooseCell(
@@ -153,6 +162,8 @@ public class RobotDriveSubsystem extends SubsystemBase {
             error = ((pinpointError - limelightError) / 2);
         }
 
+        targetHeading = error;
+
         if (ps) {
             lastForward = forward;
             lastStrafe = strafe;
@@ -161,7 +172,7 @@ public class RobotDriveSubsystem extends SubsystemBase {
                 turn = 0;
             }
             else {
-                turn = Range.clip(-KP_TURN * error, -MAX_TURN_POWER, MAX_TURN_POWER);
+                turn = Range.clip(drivePID.calculate(error), -MAX_TURN_POWER, MAX_TURN_POWER);
             }
             lastTurn = turn;
 
@@ -237,6 +248,9 @@ public class RobotDriveSubsystem extends SubsystemBase {
 
     public Pose2D getCurrentPose2D () {
         return botCurrentPose2D;
+    }
+    public double getTargetHeading() {
+        return targetHeading;
     }
 
 }
