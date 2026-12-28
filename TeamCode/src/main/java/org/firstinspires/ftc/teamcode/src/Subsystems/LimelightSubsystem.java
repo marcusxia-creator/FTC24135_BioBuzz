@@ -207,6 +207,11 @@ public class LimelightSubsystem extends SubsystemBase {
         robot.limelight.start();
     }
 
+    @Override
+    public void periodic() {
+        run();
+    }
+
     public void run() {
         //updates limelight output
         LLResult result = robot.limelight.getLatestResult();

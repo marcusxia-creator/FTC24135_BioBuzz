@@ -33,6 +33,7 @@ public class RightSideAuto_2Tip extends ScheduledOpMode {
     IntakeSubsystem intake;
     TransferSubsystem transfer;
     ShooterSubsystem shooter;
+    Localization localization;
 
     @Override
     public void init() {
@@ -42,9 +43,10 @@ public class RightSideAuto_2Tip extends ScheduledOpMode {
         waddler=new IceWaddler(robot.driveTrain, robot.localizer);
         waddler.init(rightStartPoint,false);
 
+        localization=new Localization(robot);
         intake=new IntakeSubsystem(robot);
         transfer=new TransferSubsystem(robot);
-        shooter=new ShooterSubsystem(robot, new PowerCalc());
+        shooter=new ShooterSubsystem(robot, localization, new PowerCalc());
 
         //All just inits, like in teleop
 

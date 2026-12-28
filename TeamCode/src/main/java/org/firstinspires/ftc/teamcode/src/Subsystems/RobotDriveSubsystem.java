@@ -76,12 +76,6 @@ public class RobotDriveSubsystem extends SubsystemBase {
         this.selectedCell = 0;
     }
 
-
-    @Override
-    public void periodic() {
-        limelight.run();
-    }
-
     public void mecanumDrive (double forward, double strafe, double turn, boolean ps, boolean start, boolean back){
         botCurrentPose2D = localization.getPosition();
 

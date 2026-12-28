@@ -37,6 +37,7 @@ import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Pathing.PrebuiltMotion
 import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Pathing.PrebuiltPathingElements.Line;
 import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Pathing.PrebuiltPathingElements.holdPos;
 import org.firstinspires.ftc.teamcode.src.Subsystems.IntakeSubsystem;
+import org.firstinspires.ftc.teamcode.src.Subsystems.Localization;
 import org.firstinspires.ftc.teamcode.src.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.TransferSubsystem;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.PowerCalc;
@@ -52,6 +53,7 @@ public class RightSideAuto_1Tip_NoShoot extends ScheduledOpMode {
     IntakeSubsystem intake;
     TransferSubsystem transfer;
     ShooterSubsystem shooter;
+    Localization localization;
 
     @Override
     public void init() {
@@ -61,9 +63,10 @@ public class RightSideAuto_1Tip_NoShoot extends ScheduledOpMode {
         waddler=new IceWaddler(robot.driveTrain, robot.localizer);
         waddler.init(rightStartPoint,false);
 
+        localization=new Localization(robot);
         intake=new IntakeSubsystem(robot);
         transfer=new TransferSubsystem(robot);
-        shooter=new ShooterSubsystem(robot, new PowerCalc());
+        shooter=new ShooterSubsystem(robot, localization, new PowerCalc());
 
         //All just inits, like in teleop
 

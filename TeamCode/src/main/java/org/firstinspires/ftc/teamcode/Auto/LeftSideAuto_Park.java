@@ -22,6 +22,7 @@ import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Pathing.PrebuiltMotion
 import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Pathing.PrebuiltMotionProfiles.maxSpeedMP;
 import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Pathing.PrebuiltPathingElements.Line;
 import org.firstinspires.ftc.teamcode.src.Subsystems.IntakeSubsystem;
+import org.firstinspires.ftc.teamcode.src.Subsystems.Localization;
 import org.firstinspires.ftc.teamcode.src.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.TransferSubsystem;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.PowerCalc;
@@ -38,6 +39,7 @@ public class LeftSideAuto_Park extends ScheduledOpMode {
     IntakeSubsystem intake;
     TransferSubsystem transfer;
     ShooterSubsystem shooter;
+    Localization localization;
 
     //Pathing Positions. All positions are in x,y, as on a graph, and headings are clockwise from vertical
     @Override
@@ -48,9 +50,10 @@ public class LeftSideAuto_Park extends ScheduledOpMode {
         waddler=new IceWaddler(robot.driveTrain, robot.localizer);
         waddler.init(leftStartPoint,false);
 
+        localization=new Localization(robot);
         intake=new IntakeSubsystem(robot);
         transfer=new TransferSubsystem(robot);
-        shooter=new ShooterSubsystem(robot, new PowerCalc());
+        shooter=new ShooterSubsystem(robot, localization, new PowerCalc());
 
         //All just inits, like in teleop
 

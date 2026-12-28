@@ -27,6 +27,7 @@ import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Pathing.PrebuiltPathin
 import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Pathing.PrebuiltPathingElements.holdPos;
 import org.firstinspires.ftc.teamcode.src.Subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.LimelightAutoSubSystem;
+import org.firstinspires.ftc.teamcode.src.Subsystems.Localization;
 import org.firstinspires.ftc.teamcode.src.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.TransferSubsystem;
 import org.firstinspires.ftc.teamcode.src.UniversalTools.Alliance;
@@ -43,6 +44,7 @@ public class RightSideAuto_Dynamic extends ScheduledOpMode {
     IntakeSubsystem intake;
     TransferSubsystem transfer;
     ShooterSubsystem shooter;
+    Localization localization;
     LimelightAutoSubSystem limelight;
 
     @Override
@@ -53,9 +55,10 @@ public class RightSideAuto_Dynamic extends ScheduledOpMode {
         waddler=new IceWaddler(robot.driveTrain, robot.localizer);
         waddler.init(rightStartPoint,false);
 
+        localization=new Localization(robot);
         intake=new IntakeSubsystem(robot);
         transfer=new TransferSubsystem(robot);
-        shooter=new ShooterSubsystem(robot, new PowerCalc());
+        shooter=new ShooterSubsystem(robot, localization, new PowerCalc());
         limelight=new LimelightAutoSubSystem(robot);
         limelight.init(Alliance.BLUE);
 
