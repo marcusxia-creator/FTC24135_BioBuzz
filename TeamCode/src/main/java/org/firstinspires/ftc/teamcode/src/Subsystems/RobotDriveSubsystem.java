@@ -19,8 +19,9 @@ public class RobotDriveSubsystem extends SubsystemBase {
     double lastForward;
     double lastStrafe;
     double lastTurn;
-    private RobotHardware robot;
     private LimelightSubsystem limelight;
+    private RobotHardware robot;
+    private Localization localization;
 
     ///DRIVE_N_TURN
     private Pose2D[] cells;
@@ -33,7 +34,7 @@ public class RobotDriveSubsystem extends SubsystemBase {
     public static double MARGIN_HEADING = 10;
     public static double KP_TURN = 0.1; ///0.1
     public static double KI_TURN = 0.0;
-    public static double KD_TURN = 0.0035;
+    public static double KD_TURN = 0.01;
 
     public static double KP_MARGIN = 0.2; ///0.2
     public static double KI_MARGIN = 0.0;
@@ -63,8 +64,9 @@ public class RobotDriveSubsystem extends SubsystemBase {
     private Pose2D botCurrentPose2D;
     private double targetHeading = 0.0;
 
-    public RobotDriveSubsystem (RobotHardware robot, LimelightSubsystem limelight) {
+    public RobotDriveSubsystem (RobotHardware robot ,Localization localization, LimelightSubsystem limelight) {
         this.robot = robot;
+        this.localization = localization;
         this.cells = new Pose2D[] {
                 cell1,
                 cell2
@@ -77,12 +79,11 @@ public class RobotDriveSubsystem extends SubsystemBase {
 
     @Override
     public void periodic() {
-        robot.odo.update();
         limelight.run();
     }
 
     public void mecanumDrive (double forward, double strafe, double turn, boolean ps, boolean start, boolean back){
-        botCurrentPose2D = robot.odo.getPosition();
+        botCurrentPose2D = localization.getPosition();
 
         ///REMEMBER TO COMMENT THIS
         turnPID.setP(KP_TURN);
@@ -92,7 +93,7 @@ public class RobotDriveSubsystem extends SubsystemBase {
 
         if (back && debounceTimer.seconds() >= DEBOUNCE_THRESHOLD) { ///How do add debounce timer?
             debounceTimer.reset();
-            robot.odo.setPosition(robotResetPose);
+            localization.setPosition(robotResetPose);
         }
 
         double lerp = 0.75;

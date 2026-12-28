@@ -14,6 +14,7 @@ public class  ShooterSubsystem extends SubsystemBase {
     private boolean shooterOn = false;
     private RobotHardware robot;
     private PowerCalc powerCalc;
+    private Localization localization;
     private double rightMotor_ticksPerSecond;
     private double rightMotor_rpmMeasured = Double.NaN;
     private double sampledVoltage = Double.NaN;
@@ -22,8 +23,9 @@ public class  ShooterSubsystem extends SubsystemBase {
     private final VoltageSubsystem voltageSubsystem;
     private final PIDFController rightShooterPIDF = new PIDFController(rightShooterKp, rightShooterKi, rightShooterKd, 0.0);
 
-    public ShooterSubsystem(RobotHardware robot, PowerCalc powerCalc) {
+    public ShooterSubsystem(RobotHardware robot, Localization localization,PowerCalc powerCalc) {
         this.robot = robot;
+        this.localization = localization;
         this.voltageSubsystem = robot.voltageSubsystem;
         this.powerCalc = powerCalc;
     }
@@ -59,7 +61,7 @@ public class  ShooterSubsystem extends SubsystemBase {
     }
 
     public boolean runDynamicFlywheel() {
-        shooterTargetRPM = powerCalc.getRPM(robot.odo.getPosition());
+        shooterTargetRPM = powerCalc.getRPM(localization.getPosition());
         return runFlywheel(shooterTargetRPM);
     }
 
@@ -158,12 +160,12 @@ public class  ShooterSubsystem extends SubsystemBase {
     }
 
     public double getTargetRPM() {
-        return powerCalc.getRPM(robot.odo.getPosition());
+        return powerCalc.getRPM(localization.getPosition());
     }
 
     /** Reports ready as soon as the latest measured flywheel speed reaches its target threshold. */
     public boolean isFlywheelReady() {
-        double targetRPM = powerCalc.getRPM(robot.odo.getPosition());
+        double targetRPM = powerCalc.getRPM(localization.getPosition());
         return  shooterOn
                 && targetRPM > 0.0
                 && rightMotor_rpmMeasured >= targetRPM - shooterReadyDifferenceRPM

@@ -15,6 +15,7 @@ import org.firstinspires.ftc.teamcode.src.Commands.RobotDriveCommand;
 import org.firstinspires.ftc.teamcode.src.Subsystems.ControlSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.LimelightSubsystem;
+import org.firstinspires.ftc.teamcode.src.Subsystems.Localization;
 import org.firstinspires.ftc.teamcode.src.Subsystems.RobotDriveSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.TransferSubsystem;
@@ -34,6 +35,7 @@ public class Red extends CommandOpMode {
     private RobotHardware robot;
     private PowerCalc powerCalc;
     private LimelightSubsystem limelight;
+    private Localization localization;
 
     public static double actualShooterRPM;
 
@@ -51,10 +53,12 @@ public class Red extends CommandOpMode {
         limelight = new LimelightSubsystem(robot);
         limelight.init(true);
 
-        robotDrive = new RobotDriveSubsystem(robot, limelight);
+        localization = new Localization(robot);
+
+        robotDrive = new RobotDriveSubsystem(robot, localization,limelight);
         intake = new IntakeSubsystem(robot);
         transfer = new TransferSubsystem(robot);
-        shooter = new ShooterSubsystem(robot, powerCalc);
+        shooter = new ShooterSubsystem(robot, localization,powerCalc);
         controls = new ControlSubsystem();
 
         gamepad1Ex = new GamepadEx(gamepad1);
