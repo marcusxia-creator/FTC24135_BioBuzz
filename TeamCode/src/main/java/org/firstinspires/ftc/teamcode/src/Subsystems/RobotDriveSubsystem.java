@@ -29,12 +29,19 @@ public class RobotDriveSubsystem extends SubsystemBase {
     private final double SWITCH_MARGIN = 6.0; //inch
     private final double STICK_DEADBAND = 0.05;
     public static double MANUAL_TURN_SCALE = 0.6;
-    public static double HEADING_DEADBAND = 0.6;
-    public static double KP_TURN = 0.05;
+    public static double HEADING_DEADBAND = 0.6; ///plus minus
+    public static double MARGIN_HEADING = 10;
+    public static double KP_TURN = 0.1; ///0.1
     public static double KI_TURN = 0.0;
     public static double KD_TURN = 0.0035;
-    public static double MAX_TURN_POWER = 0.8;
-    private PIDController drivePID = new PIDController(KP_TURN, KI_TURN, KD_TURN);
+
+    public static double KP_MARGIN = 0.2; ///0.2
+    public static double KI_MARGIN = 0.0;
+    public static double KD_MARGIN = 0.02;
+
+    public static double MAX_TURN_POWER = 1.0;
+    public static double MAX_MARGIN_POWER = 1.0;
+    private PIDController turnPID = new PIDController(KP_TURN, KI_TURN, KD_TURN);
 
     private double FLPower = 0;
     private double FRPower = 0;
@@ -42,7 +49,7 @@ public class RobotDriveSubsystem extends SubsystemBase {
     private double BRPower = 0;
 
     ///Limelight
-    private double maxAllowedDifferenceDeg = 0.7;
+    private double maxAllowedDifferenceDeg = 1.5;
     private ElapsedTime limelightLossTimer = new ElapsedTime();
     private double lastValidLimelightError = 0.0;
     private double lastHeadingDegrees = 0.0;
@@ -77,9 +84,11 @@ public class RobotDriveSubsystem extends SubsystemBase {
     public void mecanumDrive (double forward, double strafe, double turn, boolean ps, boolean start, boolean back){
         botCurrentPose2D = robot.odo.getPosition();
 
-        drivePID.setP(KP_TURN);
-        drivePID.setI(KI_TURN);
-        drivePID.setD(KD_TURN);
+        ///REMEMBER TO COMMENT THIS
+        turnPID.setP(KP_TURN);
+        turnPID.setI(KI_TURN);
+        turnPID.setD(KD_TURN);
+
 
         if (back && debounceTimer.seconds() >= DEBOUNCE_THRESHOLD) { ///How do add debounce timer?
             debounceTimer.reset();
@@ -168,12 +177,21 @@ public class RobotDriveSubsystem extends SubsystemBase {
             lastForward = forward;
             lastStrafe = strafe;
 
-            if (Math.abs(error) < HEADING_DEADBAND) {
+            double headingDiff = Math.abs(error);
+
+            if (headingDiff < HEADING_DEADBAND) {
                 turn = 0;
+                turnPID.reset();
+            }
+            else if (headingDiff <= MARGIN_HEADING) {
+                turnPID.setPID(KP_MARGIN, KI_MARGIN, KD_MARGIN);
+                turn = Range.clip(turnPID.calculate(error), -MAX_MARGIN_POWER, MAX_MARGIN_POWER);
             }
             else {
-                turn = Range.clip(drivePID.calculate(error), -MAX_TURN_POWER, MAX_TURN_POWER);
+                turnPID.setPID(KP_TURN, KI_TURN, KD_TURN);
+                turn = Range.clip(turnPID.calculate(error), -MAX_TURN_POWER, MAX_TURN_POWER);
             }
+
             lastTurn = turn;
 
             FLPower = forward + strafe + turn;
@@ -249,7 +267,7 @@ public class RobotDriveSubsystem extends SubsystemBase {
     public Pose2D getCurrentPose2D () {
         return botCurrentPose2D;
     }
-    public double getTargetHeading() {
+    public double getTargetError() {
         return targetHeading;
     }
 

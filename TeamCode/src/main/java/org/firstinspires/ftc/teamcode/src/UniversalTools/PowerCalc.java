@@ -21,6 +21,7 @@ public class PowerCalc {
     private int selectedCell = 0;
     private final double SWITCH_MARGIN = 6.0; //inch
 
+    ///REMEMBER TO CALIBRATE THIS
     private final double distanceOffset = 6.36945837;
 
     ///Distance Thresholds

@@ -45,7 +45,7 @@ public class LimelightSubsystem extends SubsystemBase {
     private double cameraOffsetX = 3.25;
     private double cameraOffsetY = 1.27;
 
-    private double clusterOffsetY = 0.0;
+    private double clusterOffsetY = 7.7942286;
 
     // Detected tag tracking
     private final List<Integer> tagDetected = new ArrayList<>();
@@ -183,6 +183,10 @@ public class LimelightSubsystem extends SubsystemBase {
 
     public void setTargetHeightInches(double targetHeightInches) {
         this.targetHeightInches = targetHeightInches;
+    }
+
+    public void setClusterOffsetY(double clusterOffsetY) {
+        this.clusterOffsetY = clusterOffsetY;
     }
 
     public void setPhysicalTagWidthInches(double widthInches) {
@@ -323,20 +327,24 @@ public class LimelightSubsystem extends SubsystemBase {
                 }
 
                 // Step 5: Transform camera-relative (tx, distance) to ROBOT CENTER coordinates
-                if (isCenterValid && distanceToCenterInches > 0.01) {
+                if (isCenterValid && (distanceToCenterInches - clusterOffsetY) > 0.01) {
                     double txRad = Math.toRadians(txToCenter);
 
-                    // Target coordinates in Camera Frame (+X = Forward, +Y = Left)
-                    double xCamForward = distanceToCenterInches * Math.cos(txRad);
-                    double yCamLeft    = -distanceToCenterInches * Math.sin(txRad);
+                    // 1. Target on AprilTag Wall in Camera Frame (+X = Forward, +Y = Left)
+                    double xCamFwd  = distanceToCenterInches * Math.cos(txRad);
+                    double yCamLeft = -distanceToCenterInches * Math.sin(txRad);
 
-                    // Target coordinates in Robot Center Frame (+X = Forward, +Y = Left)
-                    double xRobotForward = xCamForward + cameraOffsetX;
-                    double yRobotLeft    = yCamLeft + cameraOffsetY;
+                    // 2. Target at Cell Opening (protruded forward by clusterOffsetY)
+                    double xTargetFwd  = xCamFwd - clusterOffsetY;
+                    double yTargetLeft = yCamLeft;
 
-                    // Angle and distance relative to Robot Center
-                    distanceToCenterInches = Math.hypot(xRobotForward, yRobotLeft);
-                    txToCenter = -Math.toDegrees(Math.atan2(yRobotLeft, xRobotForward));
+                    // 3. Target relative to ROBOT CENTER Frame (+X = Forward, +Y = Left)
+                    double xRobotFwd  = xTargetFwd + cameraOffsetX;
+                    double yRobotLeft = yTargetLeft + cameraOffsetY;
+
+                    // 4. Angle and distance relative to Robot Center
+                    distanceToCenterInches = Math.hypot(xRobotFwd, yRobotLeft);
+                    txToCenter = Math.toDegrees(Math.atan2(-yRobotLeft, xRobotFwd));
                 }
             } else if (!fiducialResults.isEmpty()) {
                 // Fallback to raw tx if no tags match configured clusters
