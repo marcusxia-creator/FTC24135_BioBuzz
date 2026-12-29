@@ -11,6 +11,7 @@ import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.src.Commands.RobotDriveCommand;
 import org.firstinspires.ftc.teamcode.src.Subsystems.ControlSubsystem;
 import org.firstinspires.ftc.teamcode.src.Subsystems.IntakeSubsystem;
@@ -102,9 +103,10 @@ public class Red extends CommandOpMode {
         double currentShooterRPM = shooter.getCurrentShooterRPM();
         double actualShooterTicksPerSecond = shooter.getShooterTicksPerSecond();
 
-        double xPos = robot.odo.getPosX(DistanceUnit.INCH);
-        double yPos = robot.odo.getPosY(DistanceUnit.INCH);
-        double heading = robot.odo.getHeading(AngleUnit.DEGREES);
+        Pose2D pose = localization.getPosition();
+        double xPos = pose.getX(DistanceUnit.INCH);
+        double yPos = pose.getY(DistanceUnit.INCH);
+        double heading = pose.getHeading(AngleUnit.DEGREES);
 
         actualShooterRPM = Math.abs(ShooterSubsystem.ticksPerSecondToRPM(actualShooterTicksPerSecond));
         telemetry.addData("Loop Frequency Hz", "%.1f", loopFrequencyHz(dt));

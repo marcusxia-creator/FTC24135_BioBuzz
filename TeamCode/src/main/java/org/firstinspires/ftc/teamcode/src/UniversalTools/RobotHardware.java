@@ -13,6 +13,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Hardware.IWDriveTrain;
 import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Hardware.IWLocalizer;
 import org.firstinspires.ftc.teamcode.lib.IceWaddler2.src.Hardware.PrebuiltHardware.goBildaOdoComputer;
@@ -85,6 +86,8 @@ public class RobotHardware {
         voltageSubsystem = new VoltageSubsystem(voltageSensor);
 
         odo=hardwareMap.get(GoBildaPinpointDriver.class,"pinpoint");
+
+        odo.setOffsets(-25, -150, DistanceUnit.MM);
 
         driveTrain=new DriveTrain(this);
         localizer=new goBildaOdoComputer(

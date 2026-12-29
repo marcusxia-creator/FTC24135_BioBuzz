@@ -30,18 +30,20 @@ public class RobotDriveSubsystem extends SubsystemBase {
     private final double SWITCH_MARGIN = 6.0; //inch
     private final double STICK_DEADBAND = 0.05;
     public static double MANUAL_TURN_SCALE = 0.6;
-    public static double HEADING_DEADBAND = 0.6; ///plus minus
-    public static double MARGIN_HEADING = 10;
-    public static double KP_TURN = 0.1; ///0.1
+    public static double HEADING_DEADBAND = 0.8; ///plus minus
+    public static double MARGIN_HEADING = 12.0;
+    public static double KP_TURN = 0.02; ///0.1
     public static double KI_TURN = 0.0;
-    public static double KD_TURN = 0.01;
+    public static double KD_TURN = 0.002;
 
-    public static double KP_MARGIN = 0.2; ///0.2
+    public static double KP_MARGIN = 0.03;
     public static double KI_MARGIN = 0.0;
-    public static double KD_MARGIN = 0.02;
+    public static double KD_MARGIN = 0.003;
 
     public static double MAX_TURN_POWER = 1.0;
     public static double MAX_MARGIN_POWER = 1.0;
+
+    public static double minStictionPower = 0.04;
     private PIDController turnPID = new PIDController(KP_TURN, KI_TURN, KD_TURN);
 
     private double FLPower = 0;
@@ -179,8 +181,18 @@ public class RobotDriveSubsystem extends SubsystemBase {
                 turnPID.reset();
             }
             else if (headingDiff <= MARGIN_HEADING) {
-                turnPID.setPID(KP_MARGIN, KI_MARGIN, KD_MARGIN);
-                turn = Range.clip(turnPID.calculate(error), -MAX_MARGIN_POWER, MAX_MARGIN_POWER);
+                // Seamlessly blend Kp from KP_TURN at the margin threshold down to KP_MARGIN near zero,
+                // eliminating any abrupt power jump at the boundary.
+                double ratio = headingDiff / MARGIN_HEADING;
+                double currentKp = KP_MARGIN + (KP_TURN - KP_MARGIN) * ratio;
+
+                turnPID.setPID(currentKp, KI_MARGIN, KD_MARGIN);
+                double rawTurn = turnPID.calculate(error);
+
+                // Add small stiction/friction compensation feedforward so the robot doesn't stall near zero error
+                double frictionFeedforward = Math.signum(error) * minStictionPower;
+
+                turn = Range.clip(rawTurn + frictionFeedforward, -MAX_MARGIN_POWER, MAX_MARGIN_POWER);
             }
             else {
                 turnPID.setPID(KP_TURN, KI_TURN, KD_TURN);

@@ -22,7 +22,7 @@ public class PowerCalc {
     private final double SWITCH_MARGIN = 6.0; //inch
 
     ///REMEMBER TO CALIBRATE THIS
-    private final double distanceOffset = 6.36945837;
+    private final double distanceOffset = 5.3851648;
 
     ///Distance Thresholds
     private final double NEAR_EDGE = 35 + distanceOffset;
